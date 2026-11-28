@@ -1,0 +1,87 @@
+const CACHE_NAME = "moe-os-v1.0.0";
+
+const PRECACHE_URLS = [
+  "/",
+  "/index.html",
+  "/manifest.webmanifest",
+  "/icons/favicon-32.png",
+  "/icons/apple-touch-icon.png",
+  "/icons/icon-192.png",
+  "/icons/icon-512.png",
+  "/assets/avatars/moe-happy.png",
+  "/assets/avatars/moe-laugh.png",
+  "/assets/avatars/moe-overthink.png",
+  "/assets/avatars/moe-needs-drink.png",
+  "/assets/avatars/moe-annoyed.png",
+  "/assets/avatars/moe-rage.png",
+  "/assets/avatars/hala-smile.png",
+  "/assets/avatars/hala-laugh.png",
+  "/assets/avatars/hala-smirk.png",
+  "/assets/avatars/hala-oops.png",
+  "/assets/avatars/hala-sweet.png",
+  "/assets/avatars/hala-wink.png",
+  "/assets/avatars/guest-f-blonde.png",
+  "/assets/avatars/guest-f-brunette.png",
+  "/assets/avatars/guest-m-blonde.png",
+  "/assets/avatars/guest-m-brunette.png"
+];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS))
+  );
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => key !== CACHE_NAME)
+            .map((key) => caches.delete(key))
+        )
+      )
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
+});
+
+self.addEventListener("fetch", (event) => {
+  const { request } = event;
+  if (request.method !== "GET") return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  if (request.mode === "navigate") {
+    event.respondWith(
+      fetch(request)
+        .then((res) => {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(request, clone));
+          return res;
+        })
+        .catch(() => caches.match("/index.html"))
+    );
+    return;
+  }
+
+  event.respondWith(
+    caches.match(request).then((cached) => {
+      if (cached) return cached;
+      return fetch(request).then((res) => {
+        if (res && res.status === 200) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(request, clone));
+        }
+        return res;
+      });
+    })
+  );
+});

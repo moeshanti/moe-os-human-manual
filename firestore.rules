@@ -1,0 +1,225 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file is designed for the MOE-OS Human User Manual
+// unauthenticated friend-console PWA (opened from a shared link with no
+// login wall). No PII (emails, phone numbers, addresses, credentials) is
+// stored in either collection.
+//
+// Collection: operators
+// Document ID: {operatorId} (e.g., "haloush", "crew-sami", "op-<base36>")
+// Fields (all required on create and update):
+//   - id: string (required, immutable, must equal operatorId, 1..64 chars)
+//   - name: string (required, 1..40 chars)
+//   - isHaloush: bool (required, immutable, true iff operatorId == "haloush")
+//   - avatarType: string (required, in ["hala", "guest"])
+//   - guestAvatar: string (required, 1..120 chars)
+//   - relationship: string (required, in ["inner_circle", "close_friend", "colleague", "stranger"])
+//   - clearance: string (required, 1..60 chars)
+//   - unlockedCombos: list (required, <= 25 items, valid combo IDs only)
+//   - achievements: list (required, <= 20 items, valid achievement IDs only)
+//   - highestLevel: int (required, 0..4)
+//   - levelStars: map (required, keys subset of ["1", "2", "3", "4"], values int 0..3)
+//   - highScore: int (required, >= 0)
+//   - laughs: int (required, >= 0)
+//   - meltdowns: int (required, >= 0)
+//   - beverages: int (required, >= 0)
+//   - food: int (required, >= 0)
+//   - love: int (required, >= 0)
+//   - gifts: int (required, >= 0)
+//   - blackPresses: int (required, >= 0)
+//   - wrongButtonCount: int (required, >= 0)
+//   - totalPresses: int (required, >= 0)
+//   - updatedAt: timestamp (required, must equal request.time via serverTimestamp())
+//
+// Collection: leaderboard
+// Document ID: {operatorId} (mirrors operator summary for live leaderboard)
+// Fields (all required on create and update):
+//   - id: string (required, immutable, must equal operatorId, 1..64 chars)
+//   - name: string (required, 1..40 chars)
+//   - avatarType: string (required, in ["hala", "guest"])
+//   - guestAvatar: string (required, 1..120 chars)
+//   - relationship: string (required, in ["inner_circle", "close_friend", "colleague", "stranger"])
+//   - highScore: int (required, >= 0)
+//   - highestLevel: int (required, 0..4)
+//   - unlockedCount: int (required, 0..25)
+//   - laughs: int (required, >= 0)
+//   - blackPresses: int (required, >= 0)
+//   - beverages: int (required, >= 0)
+//   - gifts: int (required, >= 0)
+//   - updatedAt: timestamp (required, must equal request.time via serverTimestamp())
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isNonNegInt(val) {
+      return val is int && val >= 0;
+    }
+
+    function isIntInRange(val, minVal, maxVal) {
+      return val is int && val >= minVal && val <= maxVal;
+    }
+
+    function isValidRelationship(rel) {
+      return rel in ['inner_circle', 'close_friend', 'colleague', 'stranger'];
+    }
+
+    function isValidAvatarType(avatarType) {
+      return avatarType in ['hala', 'guest'];
+    }
+
+    function isValidComboList(combos) {
+      return combos is list &&
+             combos.size() <= 25 &&
+             combos.hasOnly([
+               'blue', 'white', 'black_tap', 'black_hold',
+               'shift_white', 'shift_blue', 'shift_black',
+               'alt_blue', 'alt_white', 'alt_black',
+               'food', 'shift_food', 'alt_food',
+               'drink', 'alt_drink',
+               'love', 'alt_love', 'shift_love',
+               'gift', 'shift_gift',
+               'shift_alt', 'blue_5x'
+             ]);
+    }
+
+    function isValidAchievementList(achievements) {
+      return achievements is list &&
+             achievements.size() <= 20 &&
+             achievements.hasOnly([
+               'wrong_button_certified',
+               'decaf_detective',
+               'corporate_defroster',
+               'peak_charm',
+               'blue_overdrive',
+               'pin_paramedic',
+               'root_hacker',
+               'combo_hunter',
+               'group_firefighter',
+               'master_operator'
+             ]);
+    }
+
+    function isValidLevelStars(starsMap) {
+      return starsMap is map &&
+             starsMap.keys().hasOnly(['1', '2', '3', '4']) &&
+             (!('1' in starsMap) || isIntInRange(starsMap['1'], 0, 3)) &&
+             (!('2' in starsMap) || isIntInRange(starsMap['2'], 0, 3)) &&
+             (!('3' in starsMap) || isIntInRange(starsMap['3'], 0, 3)) &&
+             (!('4' in starsMap) || isIntInRange(starsMap['4'], 0, 3));
+    }
+
+    // ===============================================================
+    // Domain Validators (Called on BOTH create and update)
+    // ===============================================================
+
+    function isValidOperator(data, operatorId) {
+      let allowedFields = [
+        'id', 'name', 'isHaloush', 'avatarType', 'guestAvatar',
+        'relationship', 'clearance', 'unlockedCombos', 'achievements',
+        'highestLevel', 'levelStars', 'highScore', 'laughs', 'meltdowns',
+        'beverages', 'food', 'love', 'gifts', 'blackPresses',
+        'wrongButtonCount', 'totalPresses', 'updatedAt'
+      ];
+      return hasOnlyAllowedFields(data, allowedFields) &&
+             hasRequiredFields(data, allowedFields) &&
+             isValidString(data.id, 1, 64) &&
+             data.id == operatorId &&
+             isValidString(data.name, 1, 40) &&
+             data.isHaloush is bool &&
+             data.isHaloush == (operatorId == 'haloush') &&
+             isValidAvatarType(data.avatarType) &&
+             isValidString(data.guestAvatar, 1, 120) &&
+             isValidRelationship(data.relationship) &&
+             isValidString(data.clearance, 1, 60) &&
+             isValidComboList(data.unlockedCombos) &&
+             isValidAchievementList(data.achievements) &&
+             isIntInRange(data.highestLevel, 0, 4) &&
+             isValidLevelStars(data.levelStars) &&
+             isNonNegInt(data.highScore) &&
+             isNonNegInt(data.laughs) &&
+             isNonNegInt(data.meltdowns) &&
+             isNonNegInt(data.beverages) &&
+             isNonNegInt(data.food) &&
+             isNonNegInt(data.love) &&
+             isNonNegInt(data.gifts) &&
+             isNonNegInt(data.blackPresses) &&
+             isNonNegInt(data.wrongButtonCount) &&
+             isNonNegInt(data.totalPresses) &&
+             data.updatedAt is timestamp &&
+             data.updatedAt == request.time;
+    }
+
+    function isValidLeaderboardEntry(data, operatorId) {
+      let allowedFields = [
+        'id', 'name', 'avatarType', 'guestAvatar', 'relationship',
+        'highScore', 'highestLevel', 'unlockedCount', 'laughs',
+        'blackPresses', 'beverages', 'gifts', 'updatedAt'
+      ];
+      return hasOnlyAllowedFields(data, allowedFields) &&
+             hasRequiredFields(data, allowedFields) &&
+             isValidString(data.id, 1, 64) &&
+             data.id == operatorId &&
+             isValidString(data.name, 1, 40) &&
+             isValidAvatarType(data.avatarType) &&
+             isValidString(data.guestAvatar, 1, 120) &&
+             isValidRelationship(data.relationship) &&
+             isNonNegInt(data.highScore) &&
+             isIntInRange(data.highestLevel, 0, 4) &&
+             isIntInRange(data.unlockedCount, 0, 25) &&
+             isNonNegInt(data.laughs) &&
+             isNonNegInt(data.blackPresses) &&
+             isNonNegInt(data.beverages) &&
+             isNonNegInt(data.gifts) &&
+             data.updatedAt is timestamp &&
+             data.updatedAt == request.time;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Operator profiles and lifetime stats (public friend-console access, no deletes)
+    match /operators/{operatorId} {
+      allow read: if true;
+      allow create: if isValidOperator(request.resource.data, operatorId);
+      allow update: if isValidOperator(request.resource.data, operatorId) &&
+                       areImmutableFieldsUnchanged(['id', 'isHaloush']);
+      allow delete: if false;
+    }
+
+    // Denormalized leaderboard snapshots (public friend-console access, no deletes)
+    match /leaderboard/{operatorId} {
+      allow read: if true;
+      allow create: if isValidLeaderboardEntry(request.resource.data, operatorId);
+      allow update: if isValidLeaderboardEntry(request.resource.data, operatorId) &&
+                       areImmutableFieldsUnchanged(['id']);
+      allow delete: if false;
+    }
+  }
+}
