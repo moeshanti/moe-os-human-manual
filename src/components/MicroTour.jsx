@@ -3,21 +3,21 @@ import React, { useState } from "react";
 const TOUR_STEPS = [
   {
     step: "1 / 3",
-    icon: "🎚️",
-    title: "Watch Moe's Master Mood Meter",
-    body: "Every key moves Moe across 7 live tiers—from ✨ Peak Charm down to 💀 Thermal Meltdown. Keep Patience, Hunger & Beverage green!",
+    icon: "🌡️",
+    title: "Watch the 3D Thermometer (0°–100°)",
+    body: "The glass thermometer fills and changes color live! Keep Moe happy above 60°, or watch it boil red if you hold BLACK!",
   },
   {
     step: "2 / 3",
-    icon: "🎭",
-    title: "Dual Live Reactions",
-    body: "Tap any button to see Moe AND Haloush's (or your!) live Reaction Cam respond with voiceovers, SFX, and inside-joke speech bubbles.",
+    icon: "⌨️",
+    title: "Click the 3D Mini-Keyboard!",
+    body: "Tap any 3D keycap! Tap Orange SHIFT or ALT once to preview secret combos right on the 3D keys, then tap a second key!",
   },
   {
     step: "3 / 3",
-    icon: "⚡",
-    title: "One-Tap Sticky Combos",
-    body: "Tap Orange SHIFT or ALT once to arm a combo (watch the keys morph!), then tap any second button—try SHIFT + WHITE first!",
+    icon: "🎓",
+    title: "Cash In University Favors!",
+    body: "Pushed a wrong button? Spend your 🎟️ Uni Favors below to bail yourself out with coffee runs, nostalgia, or dinner bribes!",
   },
 ];
 
@@ -27,17 +27,13 @@ export default function MicroTour({ onDismiss }) {
   const isLast = idx === TOUR_STEPS.length - 1;
 
   return (
-    <aside className="micro-tour" aria-label="Quick Console Walkthrough">
+    <aside className="micro-tour" aria-label="How to Play">
       <div className="micro-tour-top">
         <span className="micro-tour-badge">
-          {current.icon} QUICK TOUR • {current.step}
+          {current.icon} HOW TO PLAY • {current.step}
         </span>
-        <button
-          type="button"
-          className="micro-tour-skip"
-          onClick={onDismiss}
-        >
-          Dismiss
+        <button type="button" className="micro-tour-skip" onClick={onDismiss}>
+          Got it!
         </button>
       </div>
       <h2 className="micro-tour-title">{current.title}</h2>

@@ -1,7 +1,48 @@
 /**
- * 100% browser-native Web Audio API + Web Speech API engine.
- * Zero external audio files required.
+ * Natural Web Audio SFX + Toybox Music + Male (Moe) & Female (Haloush) Two-Way Speech Engine.
  */
+
+const MALE_VOICE_HINTS = [
+  "daniel",
+  "alex",
+  "aaron",
+  "arthur",
+  "oliver",
+  "fred",
+  "ralph",
+  "albert",
+  "bruce",
+  "junior",
+  "tom",
+  "rishi",
+  "lee",
+  "google uk english male",
+  "google us english male",
+  "male",
+  "guy",
+  "david",
+  "mark",
+];
+
+const FEMALE_VOICE_HINTS = [
+  "samantha",
+  "karen",
+  "moira",
+  "tessa",
+  "serena",
+  "victoria",
+  "kate",
+  "fiona",
+  "veena",
+  "allison",
+  "ava",
+  "susan",
+  "zoe",
+  "google uk english female",
+  "female",
+  "girl",
+  "zira",
+];
 
 class SoundEngine {
   constructor() {
@@ -14,6 +55,20 @@ class SoundEngine {
     this.musicMood = "standby";
     this.musicTimer = null;
     this.stepIndex = 0;
+    this.voices = [];
+    this.speechToken = 0;
+
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      const refresh = () => {
+        try {
+          this.voices = window.speechSynthesis.getVoices() || [];
+        } catch {
+          this.voices = [];
+        }
+      };
+      refresh();
+      window.speechSynthesis.onvoiceschanged = refresh;
+    }
   }
 
   ensureContext() {
@@ -27,7 +82,7 @@ class SoundEngine {
       this.master.connect(this.ctx.destination);
 
       this.musicGain = this.ctx.createGain();
-      this.musicGain.gain.value = this.musicEnabled ? 0.11 : 0.0;
+      this.musicGain.gain.value = this.musicEnabled ? 0.09 : 0.0;
       this.musicGain.connect(this.master);
     }
     if (this.ctx.state === "suspended") {
@@ -52,7 +107,7 @@ class SoundEngine {
     }
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       try {
-        window.speechSynthesis.getVoices();
+        this.voices = window.speechSynthesis.getVoices() || [];
       } catch {
         // Ignore
       }
@@ -64,7 +119,7 @@ class SoundEngine {
     this.musicEnabled = enabled;
     if (this.musicGain && this.ctx) {
       this.musicGain.gain.setTargetAtTime(
-        enabled ? 0.11 : 0.0,
+        enabled ? 0.09 : 0.0,
         this.ctx.currentTime,
         0.08
       );
@@ -77,6 +132,7 @@ class SoundEngine {
   setVoiceEnabled(enabled) {
     this.voiceEnabled = enabled;
     if (!enabled && typeof window !== "undefined" && "speechSynthesis" in window) {
+      this.speechToken += 1;
       try {
         window.speechSynthesis.cancel();
       } catch {
@@ -86,8 +142,115 @@ class SoundEngine {
   }
 
   setMusicMood(moodKey) {
-    if (this.musicMood !== moodKey) {
-      this.musicMood = moodKey;
+    this.musicMood = moodKey;
+  }
+
+  pickVoice(gender = "male") {
+    if (!this.voices || this.voices.length === 0) {
+      try {
+        this.voices = window.speechSynthesis?.getVoices() || [];
+      } catch {
+        this.voices = [];
+      }
+    }
+    const enVoices = this.voices.filter((v) =>
+      (v.lang || "").toLowerCase().startsWith("en")
+    );
+    const pool = enVoices.length > 0 ? enVoices : this.voices;
+    if (!pool.length) return null;
+
+    const hints = gender === "female" ? FEMALE_VOICE_HINTS : MALE_VOICE_HINTS;
+    const otherHints = gender === "female" ? MALE_VOICE_HINTS : FEMALE_VOICE_HINTS;
+
+    for (const h of hints) {
+      const match = pool.find((v) => v.name.toLowerCase().includes(h));
+      if (match) return match;
+    }
+    // Avoid accidentally casting the opposite gender if avoidable
+    const neutral = pool.find(
+      (v) => !otherHints.some((oh) => v.name.toLowerCase().includes(oh))
+    );
+    return neutral || pool[0];
+  }
+
+  speakExchange({
+    operatorLine = "",
+    operatorGender = "female",
+    moeLine = "",
+    moeMood = "happy",
+    onSpeakerChange = null,
+  }) {
+    if (!this.voiceEnabled) return;
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+
+    const token = ++this.speechToken;
+    try {
+      window.speechSynthesis.cancel();
+    } catch {
+      // Ignore
+    }
+
+    const speakSingle = (text, gender, moodKey, onDone) => {
+      if (token !== this.speechToken || !text) {
+        onDone?.();
+        return;
+      }
+      try {
+        const u = new SpeechSynthesisUtterance(text);
+        const voice = this.pickVoice(gender);
+        if (voice) u.voice = voice;
+        u.volume = 0.9;
+
+        if (gender === "female") {
+          u.pitch = 1.12;
+          u.rate = 1.05;
+        } else {
+          // Warm natural male tone for Moe
+          if (moodKey === "rage" || moodKey === "annoyed") {
+            u.pitch = 0.82;
+            u.rate = 1.08;
+          } else if (moodKey === "overthink") {
+            u.pitch = 0.88;
+            u.rate = 0.96;
+          } else if (moodKey === "caffeine") {
+            u.pitch = 1.05;
+            u.rate = 1.26;
+          } else {
+            u.pitch = 0.88;
+            u.rate = 1.01;
+          }
+        }
+
+        let finished = false;
+        const finish = () => {
+          if (finished) return;
+          finished = true;
+          onDone?.();
+        };
+        u.onend = finish;
+        u.onerror = finish;
+        // Safety guard in case Safari/Chrome stalls onend
+        window.setTimeout(finish, Math.max(1800, text.length * 75));
+        window.speechSynthesis.speak(u);
+      } catch {
+        onDone?.();
+      }
+    };
+
+    if (operatorLine) {
+      onSpeakerChange?.("operator");
+      speakSingle(operatorLine, operatorGender, "happy", () => {
+        if (token !== this.speechToken) return;
+        onSpeakerChange?.("moe");
+        speakSingle(moeLine, "male", moeMood, () => {
+          if (token === this.speechToken) onSpeakerChange?.(null);
+        });
+      });
+    } else if (moeLine) {
+      onSpeakerChange?.("moe");
+      speakSingle(moeLine, "male", moeMood, () => {
+        if (token === this.speechToken) onSpeakerChange?.(null);
+      });
     }
   }
 
@@ -140,17 +303,14 @@ class SoundEngine {
   playKeyThock(variant = "primary") {
     if (!this.voiceEnabled && variant !== "ui") return;
     if (variant === "modifier") {
-      this.tone(920, 0.045, "triangle", 0.14, 0, null, 480);
-      this.tone(1420, 0.025, "sine", 0.08, 0.01);
+      this.tone(760, 0.05, "triangle", 0.14, 0, null, 1080);
       return;
     }
     if (variant === "pinhole") {
-      this.tone(1800, 0.03, "square", 0.07, 0, null, 700);
+      this.tone(1400, 0.04, "sine", 0.1, 0, null, 800);
       return;
     }
-    // Tactile OP-1 mechanical switch thock
-    this.tone(175, 0.06, "triangle", 0.2, 0, null, 78);
-    this.noiseBurst(0.028, 1200, 0.08, 0);
+    this.tone(240, 0.055, "triangle", 0.18, 0, null, 120);
   }
 
   playSfx(sfx) {
@@ -159,80 +319,78 @@ class SoundEngine {
       case "laugh":
       case "blue":
         [523.25, 659.25, 783.99, 1046.5].forEach((f, i) =>
-          this.tone(f, 0.13, "triangle", 0.17, i * 0.055)
+          this.tone(f, 0.12, "triangle", 0.15, i * 0.05)
         );
         break;
       case "white":
-        this.tone(440, 0.14, "sine", 0.14, 0);
-        this.tone(554.37, 0.16, "sine", 0.1, 0.07);
+        this.tone(440, 0.12, "sine", 0.12, 0);
+        this.tone(554.37, 0.14, "sine", 0.1, 0.06);
         break;
       case "overthink":
         [392, 415.3, 392, 349.23, 392].forEach((f, i) =>
-          this.tone(f, 0.11, "triangle", 0.13, i * 0.085)
+          this.tone(f, 0.1, "triangle", 0.11, i * 0.08)
         );
         break;
       case "annoyed":
-        this.tone(185, 0.18, "sawtooth", 0.14, 0, null, 130);
-        this.tone(145, 0.22, "sawtooth", 0.14, 0.12, null, 105);
+        this.tone(185, 0.18, "sawtooth", 0.12, 0, null, 130);
+        this.tone(145, 0.22, "sawtooth", 0.12, 0.11, null, 105);
         break;
       case "rage":
-        this.tone(240, 0.18, "sawtooth", 0.2, 0, null, 120);
-        this.tone(280, 0.18, "sawtooth", 0.2, 0.16, null, 110);
-        this.noiseBurst(0.45, 2800, 0.18, 0.08);
+        this.tone(240, 0.18, "sawtooth", 0.18, 0, null, 120);
+        this.tone(280, 0.18, "sawtooth", 0.18, 0.15, null, 110);
+        this.noiseBurst(0.4, 2800, 0.16, 0.08);
         break;
       case "food":
-        this.noiseBurst(0.07, 2200, 0.14, 0);
-        this.noiseBurst(0.07, 2600, 0.12, 0.09);
-        this.tone(587.33, 0.12, "triangle", 0.14, 0.16);
-        this.tone(783.99, 0.16, "triangle", 0.14, 0.24);
+        this.noiseBurst(0.06, 2200, 0.12, 0);
+        this.tone(587.33, 0.12, "triangle", 0.14, 0.1);
+        this.tone(783.99, 0.15, "triangle", 0.14, 0.18);
         break;
       case "drink":
         [360, 480, 640, 820].forEach((f, i) =>
-          this.tone(f, 0.08, "sine", 0.15, i * 0.055, null, f * 1.18)
+          this.tone(f, 0.08, "sine", 0.13, i * 0.05, null, f * 1.18)
         );
         break;
       case "caffeine":
         [440, 554, 659, 880, 1108, 1318, 1760].forEach((f, i) =>
-          this.tone(f, 0.07, "square", 0.11, i * 0.038)
+          this.tone(f, 0.06, "square", 0.09, i * 0.035)
         );
         break;
       case "love":
         [523.25, 659.25, 783.99, 987.77, 1318.5].forEach((f, i) =>
-          this.tone(f, 0.28, "sine", 0.14, i * 0.065)
+          this.tone(f, 0.24, "sine", 0.13, i * 0.06)
         );
         break;
       case "gift":
         [587.33, 739.99, 880, 1174.66].forEach((f, i) =>
-          this.tone(f, 0.16, "triangle", 0.17, i * 0.06)
+          this.tone(f, 0.14, "triangle", 0.15, i * 0.055)
         );
         break;
       case "frost":
         [1567.98, 1396.91, 1174.66, 987.77].forEach((f, i) =>
-          this.tone(f, 0.22, "sine", 0.13, i * 0.07)
+          this.tone(f, 0.2, "sine", 0.12, i * 0.065)
         );
         break;
       case "super":
         [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((f, i) =>
-          this.tone(f, 0.14, "triangle", 0.18, i * 0.05)
+          this.tone(f, 0.13, "triangle", 0.16, i * 0.045)
         );
         break;
       case "reset":
-        this.tone(260, 0.35, "sine", 0.16, 0, null, 780);
-        this.tone(780, 0.2, "triangle", 0.12, 0.25);
+        this.tone(280, 0.3, "sine", 0.14, 0, null, 780);
         break;
       case "achievement":
         [659.25, 880, 1174.66, 1567.98].forEach((f, i) =>
-          this.tone(f, 0.16, "triangle", 0.15, i * 0.06)
+          this.tone(f, 0.14, "triangle", 0.14, i * 0.055)
         );
         break;
       case "levelWin":
         [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) =>
-          this.tone(f, 0.22, "triangle", 0.18, i * 0.08)
+          this.tone(f, 0.2, "triangle", 0.16, i * 0.07)
         );
         break;
       case "levelFail":
         [330, 293.66, 261.63, 196].forEach((f, i) =>
-          this.tone(f, 0.2, "sawtooth", 0.13, i * 0.11)
+          this.tone(f, 0.18, "sawtooth", 0.11, i * 0.1)
         );
         break;
       default:
@@ -240,41 +398,15 @@ class SoundEngine {
     }
   }
 
-  speak(text, moodKey = "happy") {
-    if (!this.voiceEnabled || !text) return;
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    try {
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.volume = 0.85;
-      if (moodKey === "rage" || moodKey === "annoyed") {
-        utter.pitch = 0.85;
-        utter.rate = 1.08;
-      } else if (moodKey === "overthink") {
-        utter.pitch = 1.0;
-        utter.rate = 0.94;
-      } else if (moodKey === "caffeine") {
-        utter.pitch = 1.25;
-        utter.rate = 1.32;
-      } else {
-        utter.pitch = 1.06;
-        utter.rate = 1.04;
-      }
-      window.speechSynthesis.speak(utter);
-    } catch {
-      // Ignore speech synthesis errors on restricted browsers
-    }
-  }
-
   startMusicLoop() {
     if (this.musicTimer) return;
     const patterns = {
-      happy: { notes: [261.63, 329.63, 392.0, 493.88, 392.0, 329.63, 293.66, 392.0], wave: "triangle", dur: 0.22 },
-      love: { notes: [261.63, 329.63, 392.0, 493.88, 523.25, 493.88, 392.0, 329.63], wave: "sine", dur: 0.28 },
-      standby: { notes: [220.0, 261.63, 293.66, 261.63, 220.0, 246.94, 261.63, 246.94], wave: "sine", dur: 0.26 },
+      happy: { notes: [261.63, 329.63, 392.0, 493.88, 392.0, 329.63, 293.66, 392.0], wave: "triangle", dur: 0.2 },
+      love: { notes: [261.63, 329.63, 392.0, 493.88, 523.25, 493.88, 392.0, 329.63], wave: "sine", dur: 0.26 },
+      standby: { notes: [220.0, 261.63, 293.66, 261.63, 220.0, 246.94, 261.63, 246.94], wave: "sine", dur: 0.24 },
       overthink: { notes: [246.94, 0, 261.63, 246.94, 233.08, 0, 220.0, 233.08], wave: "triangle", dur: 0.14 },
-      hungry: { notes: [196.0, 185.0, 174.61, 0, 164.81, 174.61, 185.0, 0], wave: "sine", dur: 0.3 },
-      rage: { notes: [110.0, 116.54, 110.0, 130.81, 110.0, 123.47, 103.83, 98.0], wave: "sawtooth", dur: 0.15 },
+      hungry: { notes: [196.0, 185.0, 174.61, 0, 164.81, 174.61, 185.0, 0], wave: "sine", dur: 0.28 },
+      rage: { notes: [110.0, 116.54, 110.0, 130.81, 110.0, 123.47, 103.83, 98.0], wave: "sawtooth", dur: 0.14 },
     };
 
     this.musicTimer = window.setInterval(() => {
@@ -285,7 +417,7 @@ class SoundEngine {
       const note = pat.notes[this.stepIndex % pat.notes.length];
       this.stepIndex += 1;
       if (note > 0) {
-        this.tone(note, pat.dur, pat.wave, 0.35, 0, this.musicGain);
+        this.tone(note, pat.dur, pat.wave, 0.34, 0, this.musicGain);
       }
     }, 340);
   }

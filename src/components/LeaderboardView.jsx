@@ -73,7 +73,7 @@ export default function LeaderboardView({ operators, activeOperator }) {
       {/* Active Operator Lifetime Stats */}
       <div className="lifetime-strip">
         <div className="lifetime-title">
-          {activeOperator?.name}&apos;s Lifetime Telemetry
+          {activeOperator?.name}&apos;s Lifetime Game Stats
         </div>
         <div className="lifetime-metrics">
           <span>😂 Laughs: <strong>{activeOperator?.laughs || 0}</strong></span>

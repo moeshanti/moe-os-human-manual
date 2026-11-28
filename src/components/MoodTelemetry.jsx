@@ -7,6 +7,9 @@ export default function MoodTelemetry({
   hunger,
   beverage,
   lastDelta,
+  unlockedCount,
+  totalCombos,
+  onOpenCombos,
 }) {
   const tier = getMoodTier(mood);
   const clamp = (v) => Math.max(0, Math.min(100, Math.round(v)));
@@ -16,9 +19,12 @@ export default function MoodTelemetry({
   const b = clamp(beverage);
 
   return (
-    <section className="telemetry-panel" aria-label="Master Mood Telemetry">
+    <section className="telemetry-panel" aria-label="Thermometer and Mood Bars">
       <div className="mood-header-row">
-        <div className="mood-tier-pill" style={{ backgroundColor: tier.bg, color: tier.color }}>
+        <div
+          className="mood-tier-pill"
+          style={{ backgroundColor: tier.bg, color: tier.color }}
+        >
           <span aria-hidden="true">{tier.emoji}</span>
           <span>{tier.label}</span>
         </div>
@@ -28,72 +34,62 @@ export default function MoodTelemetry({
               key={`${lastDelta}-${m}`}
               className={`delta-chip ${lastDelta > 0 ? "is-up" : "is-down"}`}
             >
-              {lastDelta > 0 ? `+${lastDelta}% MOOD` : `${lastDelta}% MOOD!`}
+              {lastDelta > 0 ? `+${lastDelta}°` : `${lastDelta}°`}
             </span>
           )}
           <span className="mood-pct" style={{ color: tier.color }}>
-            {m}%
+            {m}°
           </span>
         </div>
       </div>
 
-      {/* 7-Tier Spectrum Bar + Needle */}
-      <div
-        className="mood-meter-track"
-        role="progressbar"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={m}
-        aria-label={`Moe's mood is ${m} percent: ${tier.label}`}
-      >
-        <div
-          className="mood-meter-fill"
-          style={{
-            width: `${m}%`,
-            background:
-              "linear-gradient(90deg, #DC2626 0%, #EA580C 22%, #D97706 40%, #64748B 52%, #2563EB 72%, #16A34A 100%)",
-          }}
-        />
-        <div className="mood-meter-needle" style={{ left: `${m}%` }} />
-      </div>
-
-      <div className="mood-scale-ends" aria-hidden="true">
-        <span>💀 VERY BAD</span>
-        <span>😐 STANDBY</span>
-        <span>✨ PERFECT MOOD</span>
-      </div>
-
-      {/* 3 Compact Live Need Bars */}
+      {/* 3 Compact Friendly Need Bars */}
       <div className="needs-grid">
         <NeedBar
-          label="PATIENCE"
+          emoji="💛"
+          label="Patience"
           value={p}
-          lowHint="Low Patience → LOVE / BLUE"
+          lowHint="Send Love!"
           color="#2563EB"
         />
         <NeedBar
-          label="HUNGER"
+          emoji="🍔"
+          label="Snacks"
           value={h}
-          lowHint="Hangry! → Tap FOOD"
+          lowHint="Tap Food!"
           color="#EA580C"
         />
         <NeedBar
-          label="BEVERAGE"
+          emoji="☕"
+          label="Coffee"
           value={b}
-          lowHint="Dry Mug → Tap DRINK"
+          lowHint="Tap Coffee!"
           color="#0D9488"
         />
       </div>
+
+      <button
+        type="button"
+        className="combos-banner-btn"
+        onClick={onOpenCombos}
+      >
+        <span>🎁 Secret Combos &amp; Trophies Found:</span>
+        <strong>
+          {unlockedCount} / {totalCombos} →
+        </strong>
+      </button>
     </section>
   );
 }
 
-function NeedBar({ label, value, lowHint, color }) {
+function NeedBar({ emoji, label, value, lowHint, color }) {
   const isLow = value < 35;
   return (
     <div className={`need-card ${isLow ? "is-low" : ""}`}>
       <div className="need-top">
-        <span className="need-label">{label}</span>
+        <span className="need-label">
+          {emoji} {label}
+        </span>
         <span className="need-val">{value}%</span>
       </div>
       <div className="need-track">
@@ -101,7 +97,7 @@ function NeedBar({ label, value, lowHint, color }) {
           className="need-fill"
           style={{
             width: `${value}%`,
-            backgroundColor: isLow ? "#DC2626" : color,
+            backgroundColor: isLow ? "#EF4444" : color,
           }}
         />
       </div>

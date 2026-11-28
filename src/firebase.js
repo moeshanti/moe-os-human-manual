@@ -26,18 +26,20 @@ const firebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID || "",
 };
 
-const STORAGE_OPERATORS_KEY = "moeos_operators_v1";
-const STORAGE_ACTIVE_KEY = "moeos_active_operator_v1";
-const STORAGE_TOUR_KEY = "moeos_tour_seen_v1";
+const STORAGE_OPERATORS_KEY = "moeos_operators_v2";
+const STORAGE_ACTIVE_KEY = "moeos_active_operator_v2";
+const STORAGE_TOUR_KEY = "moeos_tour_seen_v2";
 
 export const DEFAULT_HALOUSH = {
   id: "haloush",
   name: "Haloush",
   isHaloush: true,
   avatarType: "hala",
+  gender: "female",
   guestAvatar: "/assets/avatars/hala-smile.png",
   relationship: "inner_circle",
-  clearance: "VIP INNER CIRCLE (DEFAULT)",
+  clearance: "FRIENDS SINCE UNI 🎓",
+  favors: 5,
   unlockedCombos: [],
   achievements: [],
   highestLevel: 0,
@@ -229,10 +231,11 @@ export async function saveOperator(operator) {
 
   if (!db) return;
   try {
+    const { gender: _g, favors: _f, ...cloudOperator } = operator;
     await setDoc(
       doc(db, "operators", operator.id),
       {
-        ...operator,
+        ...cloudOperator,
         updatedAt: serverTimestamp(),
       },
       { merge: true }

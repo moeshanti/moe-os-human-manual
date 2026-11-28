@@ -26,13 +26,13 @@ export default function ManualView() {
         />
         <div className="manual-header-meta">
           <div className="manual-classification">
-            CLASSIFICATION: INTERNAL HARDWARE EXCERPT • PAGES 14–16 OF 412
+            THE UNOFFICIAL FRIEND MANUAL • PAGES 14–16 OF 412
           </div>
           <h2 className="panel-title">
-            MOE-OS™ Official Human Operations Manual
+            Moe&apos;s Buttons — Official Joke Guide
           </h2>
           <p className="manual-subtitle">
-            Prepared exclusively after Operator Haloush inquired:{" "}
+            Leaked right after Haloush asked:{" "}
             <em>&ldquo;Did I push a wrong button?&rdquo;</em>
           </p>
         </div>

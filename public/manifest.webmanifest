@@ -1,13 +1,13 @@
 {
-  "name": "MOE-OS™ Human Manual",
-  "short_name": "MOE-OS",
-  "description": "The Official Human User Manual — Leaked Pages 14–16 Interactive Control Console",
+  "name": "Moe's Buttons — 3D Friend Game",
+  "short_name": "Moe's Buttons",
+  "description": "The 3D interactive comedy game & unofficial friend manual.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#F4F4F0",
-  "theme_color": "#121418",
+  "background_color": "#FFF7EE",
+  "theme_color": "#FF5C00",
   "icons": [
     {
       "src": "/icons/icon-192.png",

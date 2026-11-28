@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { soundEngine } from "./audio/soundEngine";
 import CombosDrawer from "./components/CombosDrawer";
-import HardwareDeck from "./components/HardwareDeck";
+import FavorsPanel from "./components/FavorsPanel";
 import LeaderboardView from "./components/LeaderboardView";
 import LevelHud from "./components/LevelHud";
 import LevelsTab from "./components/LevelsTab";
@@ -11,7 +11,7 @@ import MicroTour from "./components/MicroTour";
 import MoodTelemetry from "./components/MoodTelemetry";
 import OperatorModal from "./components/OperatorModal";
 import SplashScreen from "./components/SplashScreen";
-import SpriteAvatar from "./components/SpriteAvatar";
+import ThreeGameStage from "./components/ThreeGameStage";
 import UpdateBanner from "./components/UpdateBanner";
 import { APP_VERSION } from "./config/version";
 import { ACHIEVEMENTS } from "./data/achievements";
@@ -29,24 +29,21 @@ import {
   subscribeLeaderboard,
 } from "./firebase";
 
-const HOLD_DURATION_MS = 1800;
+const HOLD_DURATION_MS = 1600;
 
 export default function App() {
   const [entered, setEntered] = useState(false);
   const [showTour, setShowTour] = useState(() => !hasSeenMicroTour());
-  const [mode, setMode] = useState("sandbox"); // "sandbox" | "levels" | "manual" | "leaderboard"
+  const [mode, setMode] = useState("play"); // "play" | "levels" | "manual" | "leaderboard"
 
-  // Operators & Cloud Sync
   const [operators, setOperators] = useState([DEFAULT_HALOUSH]);
   const [activeOperatorId, setActiveOperatorId] = useState(() =>
     getSavedActiveOperatorId()
   );
 
-  // Audio toggles
   const [musicOn, setMusicOn] = useState(true);
   const [voiceOn, setVoiceOn] = useState(true);
 
-  // Live Moe & Reaction Cam State
   const [mood, setMood] = useState(68);
   const [patience, setPatience] = useState(74);
   const [hunger, setHunger] = useState(72);
@@ -55,29 +52,26 @@ export default function App() {
 
   const [moeExpr, setMoeExpr] = useState("happy");
   const [halaExpr, setHalaExpr] = useState("smile");
-  const [guestBadge, setGuestBadge] = useState("🙂");
-  const [halaBubble, setHalaBubble] = useState(null);
-  const [speech, setSpeech] = useState(
+  const [operatorSpeech, setOperatorSpeech] = useState(
+    `Ooh look, a 3D keyboard! Wait—which button shouldn't I press?`
+  );
+  const [moeSpeech, setMoeSpeech] = useState(
     RELATIONSHIPS.inner_circle.greeting("Haloush", true)
   );
+  const [activeSpeaker, setActiveSpeaker] = useState(null);
   const [burstText, setBurstText] = useState(null);
   const [overlayFx, setOverlayFx] = useState(null);
   const [iceAge, setIceAge] = useState(false);
   const [caffeineActive, setCaffeineActive] = useState(false);
   const [screenShake, setScreenShake] = useState(false);
-  const [logs, setLogs] = useState([
-    `[SYS] MOE-OS v${APP_VERSION} booted // Default VIP: Haloush`,
-  ]);
 
-  // Combo & Key Mechanics
-  const [armedModifier, setArmedModifier] = useState(null); // null | "shift" | "alt"
+  const [armedModifier, setArmedModifier] = useState(null);
   const [blackHoldProgress, setBlackHoldProgress] = useState(0);
   const blackHoldRef = useRef({ active: false, start: 0, timer: null, firedHold: false });
   const blueTapTimesRef = useRef([]);
   const pressCountRef = useRef(0);
   const physicalModRef = useRef({ shift: false, alt: false });
 
-  // Modals & Toasts
   const [operatorModalOpen, setOperatorModalOpen] = useState(false);
   const [combosOpen, setCombosOpen] = useState(false);
   const [licenseOpen, setLicenseOpen] = useState(false);
@@ -103,21 +97,15 @@ export default function App() {
     sabotageElapsed: 0,
   });
 
-  // Service Worker Update Banner
   const [waitingWorker, setWaitingWorker] = useState(null);
 
-  // Load initial operators & subscribe Firestore leaderboard
   useEffect(() => {
     let active = true;
     loadOperators().then((list) => {
-      if (active && list.length) {
-        setOperators(list);
-      }
+      if (active && list.length) setOperators(list);
     });
     const unsub = subscribeLeaderboard((list) => {
-      if (active && list.length) {
-        setOperators(list);
-      }
+      if (active && list.length) setOperators(list);
     });
     return () => {
       active = false;
@@ -125,15 +113,12 @@ export default function App() {
     };
   }, []);
 
-  // Register Service Worker & detect updates
   useEffect(() => {
     if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
     navigator.serviceWorker
       .register("/sw.js")
       .then((reg) => {
-        if (reg.waiting) {
-          setWaitingWorker(reg.waiting);
-        }
+        if (reg.waiting) setWaitingWorker(reg.waiting);
         reg.addEventListener("updatefound", () => {
           const nw = reg.installing;
           if (!nw) return;
@@ -167,24 +152,31 @@ export default function App() {
     [operators, activeOperatorId]
   );
 
+  const operatorGender = useMemo(() => {
+    if (activeOperator.isHaloush) return "female";
+    if (activeOperator.gender) return activeOperator.gender;
+    const match = GUEST_AVATARS.find((g) => g.src === activeOperator.guestAvatar);
+    return match?.gender || "female";
+  }, [activeOperator]);
+
   const relationship = useMemo(
     () =>
       RELATIONSHIPS[activeOperator.relationship] || RELATIONSHIPS.inner_circle,
     [activeOperator]
   );
 
+  const favorsCount =
+    typeof activeOperator.favors === "number"
+      ? activeOperator.favors
+      : relationship.startingFavors;
+
   const moodTier = useMemo(() => getMoodTier(mood), [mood]);
 
-  // Keep dynamic situational music in sync with live mood & needs
   useEffect(() => {
     if (!entered) return;
-    if (mood < 30) {
-      soundEngine.setMusicMood("rage");
-    } else if (hunger < 35 || beverage < 35) {
-      soundEngine.setMusicMood("hungry");
-    } else {
-      soundEngine.setMusicMood(moodTier.music);
-    }
+    if (mood < 30) soundEngine.setMusicMood("rage");
+    else if (hunger < 35 || beverage < 35) soundEngine.setMusicMood("hungry");
+    else soundEngine.setMusicMood(moodTier.music);
   }, [entered, mood, hunger, beverage, moodTier]);
 
   const showToastMsg = useCallback((title, sub) => {
@@ -193,26 +185,16 @@ export default function App() {
     toastTimerRef.current = window.setTimeout(() => setToast(null), 3200);
   }, []);
 
-  const appendLog = useCallback((entry) => {
-    const t = new Date().toLocaleTimeString([], {
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-    });
-    setLogs((prev) => [`[${t}] ${entry}`, ...prev].slice(0, 8));
-  }, []);
-
   const updateOperatorProgress = useCallback(
     (updater) => {
-      setOperators((prev) => {
-        const next = prev.map((op) => {
+      setOperators((prev) =>
+        prev.map((op) => {
           if (op.id !== activeOperator.id) return op;
           const updated = updater(op);
           saveOperator(updated);
           return updated;
-        });
-        return next;
-      });
+        })
+      );
     },
     [activeOperator.id]
   );
@@ -241,7 +223,6 @@ export default function App() {
       if (ctx.beatLevel === 3) grant("group_firefighter");
       if (ctx.beatLevel === 4) grant("master_operator");
 
-      // Keep valid achievement IDs only
       const validIds = new Set(ACHIEVEMENTS.map((a) => a.id));
       const finalArr = Array.from(earned).filter((id) => validIds.has(id));
       if (newlyUnlocked.length > 0) {
@@ -254,12 +235,10 @@ export default function App() {
     [showToastMsg]
   );
 
-  // Core action dispatcher
   const fireAction = useCallback(
     (rawActionId) => {
       let actionId = rawActionId;
 
-      // Rapid 5x BLUE Easter egg detection
       if (actionId === "blue") {
         const now = Date.now();
         blueTapTimesRef.current = [
@@ -282,14 +261,9 @@ export default function App() {
       });
       if (!result) return;
 
-      // Relationship scaling
       const scaleDelta = (val) => {
-        if (val > 0) {
-          return Math.round(val * relationship.positiveMult);
-        }
-        if (val < 0) {
-          return Math.round(val * relationship.negativeMult);
-        }
+        if (val > 0) return Math.round(val * relationship.positiveMult);
+        if (val < 0) return Math.round(val * relationship.negativeMult);
         return 0;
       };
 
@@ -332,7 +306,6 @@ export default function App() {
       setBeverage(nextBeverage);
       setLastDelta(Math.round(nextMood - prevMood));
 
-      // Expression updates (with low-need override check when appropriate)
       if (
         (nextHunger < 35 || nextBeverage < 35) &&
         result.moeExpr === "happy" &&
@@ -353,10 +326,9 @@ export default function App() {
       } else {
         setHalaExpr(result.halaExpr || "smile");
       }
-      setGuestBadge(result.guestBadge || "🙂");
-      setHalaBubble(result.halaBubble || null);
 
-      setSpeech(result.speech);
+      setOperatorSpeech(result.operatorSpeech || "");
+      setMoeSpeech(result.speech);
       setBurstText({ text: result.burst, key: Date.now() });
       setOverlayFx(result.overlay || null);
       if (result.clearIceAge) setIceAge(false);
@@ -366,22 +338,20 @@ export default function App() {
         setCaffeineActive(true);
         window.setTimeout(() => setCaffeineActive(false), 3200);
       }
-
       if (result.screenShake) {
         setScreenShake(true);
         window.setTimeout(() => setScreenShake(false), 750);
       }
 
-      appendLog(result.log);
-
-      // Audio feedback
       soundEngine.playSfx(result.sfx);
-      soundEngine.speak(
-        result.voice,
-        actionId === "alt_drink" ? "caffeine" : result.moeExpr
-      );
+      soundEngine.speakExchange({
+        operatorLine: result.operatorSpeech || "",
+        operatorGender,
+        moeLine: result.speech,
+        moeMood: actionId === "alt_drink" ? "caffeine" : result.moeExpr,
+        onSpeakerChange: setActiveSpeaker,
+      });
 
-      // Track level progress
       if (activeLevel) {
         const run = levelRunRef.current;
         if (actionId === "drink" || actionId === "alt_drink") run.didDrink = true;
@@ -400,7 +370,6 @@ export default function App() {
         }
       }
 
-      // Persist combo discoveries & lifetime stats
       updateOperatorProgress((op) => {
         const existingCombos = op.unlockedCombos || [];
         const isNewCombo =
@@ -409,11 +378,19 @@ export default function App() {
           ? [...existingCombos, result.comboId]
           : existingCombos;
 
-        if (isNewCombo) {
+        let nextFavors =
+          typeof op.favors === "number" ? op.favors : relationship.startingFavors;
+        if (isNewCombo) nextFavors += 1;
+        const nextLaughs =
+          result.statKey === "laughs" ? (op.laughs || 0) + 1 : op.laughs || 0;
+        if (result.statKey === "laughs" && nextLaughs % 3 === 0) {
+          nextFavors += 1;
+          showToastMsg("🎟️ +1 Favor Earned!", "You made Moe laugh 3 times!");
+        } else if (isNewCombo) {
           const meta = DISCOVERABLE_COMBOS.find((c) => c.id === result.comboId);
           if (meta) {
             showToastMsg(
-              `🔓 Combo Discovered (${unlockedCombos.length}/${DISCOVERABLE_COMBOS.length})`,
+              `🔓 Combo ${unlockedCombos.length}/18 (+1 🎟️ Favor!)`,
               `${meta.keys} — ${meta.title}`
             );
           }
@@ -421,6 +398,7 @@ export default function App() {
 
         const nextStats = {
           ...op,
+          favors: Math.min(99, nextFavors),
           unlockedCombos,
           totalPresses: (op.totalPresses || 0) + 1,
           [result.statKey || "__noop"]:
@@ -442,6 +420,7 @@ export default function App() {
     },
     [
       activeOperator,
+      operatorGender,
       mood,
       patience,
       hunger,
@@ -449,18 +428,68 @@ export default function App() {
       iceAge,
       relationship,
       activeLevel,
-      appendLog,
       updateOperatorProgress,
       evaluateAchievements,
       showToastMsg,
     ]
   );
 
-  // Modifier toggle & key execution
+  // Cash in a Relationship / University Favor!
+  const handleUseFavor = useCallback(
+    (favor) => {
+      if (favorsCount < favor.cost) return;
+      soundEngine.playKeyThock("modifier");
+      const name = activeOperator.name || "Friend";
+      const opLine = favor.operatorLine(name);
+      const moeLine = favor.moeReply(name);
+
+      const prevMood = mood;
+      let nextMood = mood + (favor.effects.mood || 0);
+      if (favor.effects.forceMinMood) {
+        nextMood = Math.max(nextMood, favor.effects.forceMinMood);
+      }
+      nextMood = Math.max(0, Math.min(100, nextMood));
+
+      setMood(nextMood);
+      setPatience((p) => Math.min(100, p + (favor.effects.patience || 0)));
+      setHunger((h) =>
+        favor.effects.hunger === 100 ? 100 : Math.min(100, h + (favor.effects.hunger || 0))
+      );
+      setBeverage((b) =>
+        favor.effects.beverage === 100 ? 100 : Math.min(100, b + (favor.effects.beverage || 0))
+      );
+      setLastDelta(Math.round(nextMood - prevMood));
+
+      if (favor.effects.clearIceAge || favor.effects.iceAge === false) {
+        setIceAge(false);
+      }
+      setMoeExpr(favor.moeExpr || "laugh");
+      setHalaExpr(favor.halaExpr || "sweet");
+      setOperatorSpeech(opLine);
+      setMoeSpeech(moeLine);
+      setBurstText({ text: favor.title.toUpperCase(), key: Date.now() });
+      setOverlayFx(favor.overlay || "hearts");
+
+      soundEngine.playSfx(favor.sfx || "love");
+      soundEngine.speakExchange({
+        operatorLine: opLine,
+        operatorGender,
+        moeLine,
+        moeMood: favor.moeExpr || "happy",
+        onSpeakerChange: setActiveSpeaker,
+      });
+
+      updateOperatorProgress((op) => ({
+        ...op,
+        favors: Math.max(0, favorsCount - favor.cost),
+      }));
+    },
+    [favorsCount, activeOperator, mood, operatorGender, updateOperatorProgress]
+  );
+
   const handleToggleModifier = useCallback(
     (mod) => {
       soundEngine.playKeyThock("modifier");
-      // Secret Easter Egg: combining SHIFT + ALT!
       if (armedModifier && armedModifier !== mod) {
         setArmedModifier(null);
         fireAction("shift_alt");
@@ -468,10 +497,7 @@ export default function App() {
       }
       setArmedModifier((prev) => {
         const next = prev === mod ? null : mod;
-        if (next) {
-          setHalaExpr("smirk");
-          setGuestBadge("🤔");
-        }
+        if (next) setHalaExpr("smirk");
         return next;
       });
     },
@@ -492,24 +518,17 @@ export default function App() {
       if (activeMod) {
         setArmedModifier(null);
         const candidate = `${activeMod}_${baseKey}`;
-        const valid = resolveAction(candidate, {
-          operator: activeOperator,
-          mood,
-        });
+        const valid = resolveAction(candidate, { operator: activeOperator, mood });
         fireAction(valid ? candidate : baseKey);
         return;
       }
 
-      if (baseKey === "black") {
-        fireAction("black_tap");
-      } else {
-        fireAction(baseKey);
-      }
+      if (baseKey === "black") fireAction("black_tap");
+      else fireAction(baseKey);
     },
     [armedModifier, activeOperator, mood, fireAction]
   );
 
-  // BLACK 1.8s press & hold handler
   const handleBlackDown = useCallback(() => {
     soundEngine.playKeyThock("primary");
     const activeMod =
@@ -542,7 +561,7 @@ export default function App() {
         setBlackHoldProgress(0);
         fireAction("black_hold");
       }
-    }, 30);
+    }, 35);
   }, [armedModifier, fireAction]);
 
   const handleBlackUp = useCallback(
@@ -565,19 +584,13 @@ export default function App() {
     fireAction("reset");
   }, [fireAction]);
 
-  // Physical keyboard support (Mac/Windows)
   useEffect(() => {
     if (!entered) return;
     const onKeyDown = (e) => {
-      if (
-        e.target &&
-        ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)
-      ) {
+      if (e.target && ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName))
         return;
-      }
       if (e.key === "Shift") physicalModRef.current.shift = true;
       if (e.key === "Alt") physicalModRef.current.alt = true;
-
       if (e.repeat) return;
       const k = e.key.toLowerCase();
       if (k === "1" || k === "b") handleTriggerKey("blue");
@@ -601,10 +614,8 @@ export default function App() {
     };
   }, [entered, handleTriggerKey, handleResetPinhole]);
 
-  // Passive gentle sandbox need warning + Level real-time simulation loop
   useEffect(() => {
     if (!entered) return;
-
     if (!activeLevel) {
       const id = window.setInterval(() => {
         setHunger((h) => Math.max(15, h - 0.35));
@@ -613,16 +624,13 @@ export default function App() {
       return () => window.clearInterval(id);
     }
 
-    // Active level timer
     const timer = window.setInterval(() => {
       setTimeLeft((prev) => {
         const nextT = prev - 1;
         const run = levelRunRef.current;
-
-        // Drain stats
         const d = activeLevel.drain;
         setHunger((h) => Math.max(0, h - d.hunger));
-        setBeverage((b) => Math.max(0, b - d.beverage));
+        setBeverage((b) => Math.max(0, h - d.beverage));
         setPatience((p) =>
           Math.max(0, p - d.patience * relationship.patienceDrainMult)
         );
@@ -632,7 +640,6 @@ export default function App() {
           return nextM;
         });
 
-        // Scripted level crises
         for (const crisis of activeLevel.crises || []) {
           if (nextT === crisis.atRemaining && !run.firedCrises.has(crisis.atRemaining)) {
             run.firedCrises.add(crisis.atRemaining);
@@ -646,14 +653,12 @@ export default function App() {
               setMood((v) => Math.max(0, v + crisis.effect.mood));
             if (crisis.effect.iceAge) setIceAge(true);
             setBurstText({ text: crisis.badge, key: Date.now() });
-            setSpeech(`ALERT: ${crisis.title}`);
+            setMoeSpeech(`Whoa! ${crisis.title}`);
             setMoeExpr(crisis.effect.iceAge ? "annoyed" : "overthink");
             soundEngine.playSfx(crisis.effect.iceAge ? "frost" : "annoyed");
-            appendLog(`CRISIS // ${crisis.title}`);
           }
         }
 
-        // Level 3 Friends Chaos Mode sabotage ticks
         if (activeLevel.sabotageInterval && nextT > 3) {
           run.sabotageElapsed += 1;
           if (run.sabotageElapsed >= activeLevel.sabotageInterval) {
@@ -665,12 +670,11 @@ export default function App() {
               crew.length > 0
                 ? crew[Math.floor(Math.random() * crew.length)]
                 : {
-                    name: "Friend #2 (Always Late)",
+                    name: "Sami (Always Late)",
                     guestAvatar: GUEST_AVATARS[2].src,
                   };
 
-            if (sab.effect.mood)
-              setMood((v) => Math.max(0, v + sab.effect.mood));
+            if (sab.effect.mood) setMood((v) => Math.max(0, v + sab.effect.mood));
             if (sab.effect.patience)
               setPatience((v) => Math.max(0, v + sab.effect.patience));
             if (sab.effect.hunger)
@@ -681,9 +685,8 @@ export default function App() {
             setMoeExpr(sab.moeExpr || "annoyed");
             setHalaExpr("oops");
             setBurstText({ text: "SABOTAGE!", key: Date.now() });
-            setSpeech(`${saboteur.name} ${sab.action}`);
+            setMoeSpeech(`${saboteur.name} ${sab.action}`);
             soundEngine.playSfx("annoyed");
-            appendLog(`CHAOS // ${saboteur.name} ${sab.action}`);
             setGroupTicker((gt) => [
               {
                 id: `${Date.now()}-${Math.random()}`,
@@ -696,17 +699,13 @@ export default function App() {
           }
         }
 
-        if (nextT <= 0) {
-          return 0;
-        }
-        return nextT;
+        return nextT <= 0 ? 0 : nextT;
       });
     }, 1000);
 
     return () => window.clearInterval(timer);
-  }, [entered, activeLevel, relationship.patienceDrainMult, operators, activeOperator.id, appendLog]);
+  }, [entered, activeLevel, relationship.patienceDrainMult, operators, activeOperator.id]);
 
-  // Complete level when timeLeft hits 0
   useEffect(() => {
     if (!activeLevel || timeLeft > 0) return;
 
@@ -716,11 +715,7 @@ export default function App() {
     const stars = won ? (mood >= 88 ? 3 : mood >= 72 ? 2 : 1) : doneCount >= 2 ? 1 : 0;
     const finalScore = Math.round(levelScore + mood * 15 + stars * 300);
 
-    if (won) {
-      soundEngine.playSfx("levelWin");
-    } else {
-      soundEngine.playSfx("levelFail");
-    }
+    soundEngine.playSfx(won ? "levelWin" : "levelFail");
 
     const lvlNum = activeLevel.number;
     setLastRunResult({
@@ -729,14 +724,8 @@ export default function App() {
       stars: won ? Math.max(1, stars) : 0,
       score: finalScore,
       summary: won
-        ? `Cleared with ${Math.round(mood)}% final Mood! ${
-            lvlNum === 4
-              ? "Official Master Operator License unlocked!"
-              : "Next level ready."
-          }`
-        : `Completed ${doneCount}/${checks.length} objectives (Final Mood: ${Math.round(
-            mood
-          )}%). Try again!`,
+        ? `Cleared at ${Math.round(mood)}°! +1 🎟️ Favor earned!`
+        : `Completed ${doneCount}/${checks.length} goals (${Math.round(mood)}°). Try again!`,
     });
 
     updateOperatorProgress((op) => {
@@ -744,6 +733,7 @@ export default function App() {
       const earned = won ? Math.max(prevStars, Math.max(1, stars)) : prevStars;
       const next = {
         ...op,
+        favors: (op.favors ?? relationship.startingFavors) + (won ? 1 : 0),
         highScore: Math.max(op.highScore || 0, finalScore),
         highestLevel: won
           ? Math.max(op.highestLevel || 0, lvlNum)
@@ -760,10 +750,8 @@ export default function App() {
 
     setActiveLevel(null);
     setMode("levels");
-    if (won && lvlNum === 4) {
-      setLicenseOpen(true);
-    }
-  }, [activeLevel, timeLeft, mood, levelScore, updateOperatorProgress, evaluateAchievements]);
+    if (won && lvlNum === 4) setLicenseOpen(true);
+  }, [activeLevel, timeLeft, mood, levelScore, relationship.startingFavors, updateOperatorProgress, evaluateAchievements]);
 
   const startLevel = (levelId) => {
     const lvl = LEVELS.find((l) => l.id === levelId);
@@ -792,9 +780,9 @@ export default function App() {
     };
     setActiveLevel(lvl);
     setTimeLeft(lvl.duration);
-    setSpeech(`MISSION START: ${lvl.briefing}`);
-    setMode("sandbox");
-    appendLog(`LEVEL_${lvl.number} STARTED // ${lvl.title}`);
+    setOperatorSpeech(`Challenge ${lvl.number} started—let's do this!`);
+    setMoeSpeech(lvl.briefing);
+    setMode("play");
   };
 
   const handleSelectOperator = (opId) => {
@@ -802,25 +790,27 @@ export default function App() {
     setSavedActiveOperatorId(opId);
     const chosen = operators.find((o) => o.id === opId) || DEFAULT_HALOUSH;
     const rel = RELATIONSHIPS[chosen.relationship] || RELATIONSHIPS.close_friend;
-    setSpeech(rel.greeting(chosen.name, chosen.isHaloush));
+    setOperatorSpeech(`Hey Moe! ${chosen.name} is on the 3D buttons now!`);
+    setMoeSpeech(rel.greeting(chosen.name, chosen.isHaloush));
     setMoeExpr(chosen.relationship === "stranger" ? "overthink" : "happy");
     setHalaExpr("smile");
-    setGuestBadge("👋");
-    appendLog(`OPERATOR_SWITCH // ${chosen.name} (${rel.shortLabel})`);
   };
 
   const handleCreateOperator = ({ name, guestAvatar, relationship: relId }) => {
     const id = `op-${Date.now().toString(36)}`;
     const rel = RELATIONSHIPS[relId] || RELATIONSHIPS.close_friend;
+    const gMatch = GUEST_AVATARS.find((g) => g.src === guestAvatar);
     const newOp = {
       ...DEFAULT_HALOUSH,
       id,
       name,
       isHaloush: false,
       avatarType: "guest",
+      gender: gMatch?.gender || "female",
       guestAvatar,
       relationship: relId,
       clearance: rel.badge,
+      favors: rel.startingFavors,
       unlockedCombos: [],
       achievements: [],
       levelStars: {},
@@ -829,16 +819,25 @@ export default function App() {
     saveOperator(newOp);
     setActiveOperatorId(id);
     setSavedActiveOperatorId(id);
-    setSpeech(rel.greeting(name, false));
+    setOperatorSpeech(`Hi Moe! It's ${name}!`);
+    setMoeSpeech(rel.greeting(name, false));
     setMoeExpr(relId === "stranger" ? "overthink" : "happy");
-    setGuestBadge("😎");
-    appendLog(`OPERATOR_REGISTERED // ${name} (${rel.shortLabel})`);
   };
 
   const handleEnterConsole = () => {
     soundEngine.unlockAudio();
     soundEngine.playSfx("blue");
     setEntered(true);
+    const greet = relationship.greeting(activeOperator.name, activeOperator.isHaloush);
+    soundEngine.speakExchange({
+      operatorLine: activeOperator.isHaloush
+        ? `Ooh, a 3D keyboard! Okay, let's see what happens!`
+        : `Hey Moe! Ready to test your buttons!`,
+      operatorGender,
+      moeLine: greet,
+      moeMood: "happy",
+      onSpeakerChange: setActiveSpeaker,
+    });
   };
 
   const liveObjectives = activeLevel
@@ -887,24 +886,22 @@ export default function App() {
         </div>
       )}
 
-      {/* Top Hardware Header */}
+      {/* Playful Rounded Game Header */}
       <header className="console-header">
         <div className="header-brand">
           <span className="brand-dot" aria-hidden="true" />
           <div>
-            <div className="brand-title">MOE-OS™</div>
-            <div className="brand-sub">PAGES 14–16 • v{APP_VERSION}</div>
+            <div className="brand-title">Moe&apos;s Buttons</div>
+            <div className="brand-sub">3D Edition • v{APP_VERSION}</div>
           </div>
         </div>
 
         <div className="header-controls">
-          {/* Active Operator Switcher + Quick Add (+) */}
           <div className="operator-pill-group">
             <button
               type="button"
               className="operator-switch-btn"
               onClick={() => setOperatorModalOpen(true)}
-              title="Switch active operator"
             >
               <img
                 src={
@@ -921,8 +918,7 @@ export default function App() {
               type="button"
               className="operator-add-btn"
               onClick={() => setOperatorModalOpen(true)}
-              aria-label="Add friend or switch operator"
-              title="Add Friend / Switch Operator"
+              aria-label="Add friend or switch player"
             >
               +
             </button>
@@ -938,7 +934,7 @@ export default function App() {
               soundEngine.setMusicEnabled(next);
             }}
           >
-            🎵 <span>MUSIC</span>
+            🎵 Music
           </button>
 
           <button
@@ -951,18 +947,18 @@ export default function App() {
               soundEngine.setVoiceEnabled(next);
             }}
           >
-            🔊 <span>VOICE</span>
+            🗣️ Voices
           </button>
         </div>
       </header>
 
-      {/* Mode Navigation Bar */}
-      <nav className="mode-bar" aria-label="Console Modes">
+      {/* Friendly Mode Tabs */}
+      <nav className="mode-bar" aria-label="Game Sections">
         {[
-          { id: "sandbox", label: "SANDBOX" },
-          { id: "levels", label: activeLevel ? `LVL ${activeLevel.number} ●` : "LEVELS" },
-          { id: "manual", label: "MANUAL" },
-          { id: "leaderboard", label: "LEADERBOARD" },
+          { id: "play", label: "🎮 Play" },
+          { id: "levels", label: activeLevel ? `🏆 Lvl ${activeLevel.number}` : "🏆 Challenges" },
+          { id: "manual", label: "📖 Joke Guide" },
+          { id: "leaderboard", label: "👥 Crew" },
         ].map((tab) => (
           <button
             key={tab.id}
@@ -975,9 +971,8 @@ export default function App() {
         ))}
       </nav>
 
-      {/* Main Content */}
       <main className="console-main">
-        {showTour && mode === "sandbox" && (
+        {showTour && mode === "play" && (
           <MicroTour
             onDismiss={() => {
               setShowTour(false);
@@ -986,7 +981,7 @@ export default function App() {
           />
         )}
 
-        {activeLevel && mode === "sandbox" && (
+        {activeLevel && mode === "play" && (
           <LevelHud
             level={activeLevel}
             timeLeft={timeLeft}
@@ -997,102 +992,50 @@ export default function App() {
           />
         )}
 
-        {mode === "sandbox" && (
-          <div className="studio-console-grid">
-            {/* LEFT COLUMN: Stage + Operator Reaction Cam + Mood Telemetry */}
-            <div className="console-stage-col">
-              <section
-                className={`obsidian-stage ${
-                  mood < 15 ? "is-meltdown" : iceAge ? "is-ice-age" : ""
-                }`}
-                aria-label="Live Moe and Operator Display"
-              >
-                <div className="stage-statusbar">
-                  <span>
-                    REL: <strong>{relationship.shortLabel.toUpperCase()}</strong>
-                  </span>
-                  <span>
-                    {iceAge ? "❄️ ICE AGE ACTIVE" : `STATUS: ${moodTier.short}`}
-                  </span>
-                </div>
+        {mode === "play" && (
+          <div className="game-layout-grid">
+            {/* 3D Interactive Game World (Thermometer + Moe + Haloush + 3D Keyboard) */}
+            <div className="game-stage-col">
+              <ThreeGameStage
+                mood={mood}
+                moeExpr={moeExpr}
+                halaExpr={halaExpr}
+                activeOperator={activeOperator}
+                armedModifier={armedModifier}
+                unlockedCombos={activeOperator.unlockedCombos || []}
+                overlayFx={overlayFx}
+                iceAge={iceAge}
+                caffeineActive={caffeineActive}
+                blackHoldProgress={blackHoldProgress}
+                activeSpeaker={activeSpeaker}
+                operatorSpeech={operatorSpeech}
+                moeSpeech={moeSpeech}
+                burstText={burstText}
+                onTriggerKey={handleTriggerKey}
+                onToggleModifier={handleToggleModifier}
+                onReset={handleResetPinhole}
+                onBlackDown={handleBlackDown}
+                onBlackUp={handleBlackUp}
+              />
+            </div>
 
-                <div className="dual-avatar-row">
-                  {/* Moe Primary Stage */}
-                  <div className="moe-center-stage">
-                    {burstText && (
-                      <div key={burstText.key} className="comic-burst">
-                        {burstText.text}
-                      </div>
-                    )}
-                    <SpriteAvatar
-                      kind="moe"
-                      expression={moeExpr}
-                      ringColor={moodTier.color}
-                      overlay={overlayFx}
-                      iceAge={iceAge}
-                      caffeineActive={caffeineActive}
-                      needsFood={hunger < 35}
-                      needsDrink={beverage < 35}
-                      size="lg"
-                      alt={`Moe looking ${moeExpr}`}
-                    />
-                  </div>
-
-                  {/* Haloush / Active Operator Live Reaction Cam Pip */}
-                  <div className="operator-cam-pip">
-                    <div className="pip-label">OPERATOR CAM</div>
-                    <SpriteAvatar
-                      kind={activeOperator.isHaloush ? "hala" : "guest"}
-                      expression={halaExpr}
-                      guestSrc={activeOperator.guestAvatar}
-                      ringColor="#FF5C00"
-                      size="sm"
-                      bubble={activeOperator.isHaloush ? halaBubble : null}
-                      badge={!activeOperator.isHaloush ? guestBadge : null}
-                      alt={`${activeOperator.name} reaction`}
-                    />
-                    <div className="pip-name">{activeOperator.name}</div>
-                  </div>
-                </div>
-
-                {/* Live Speech Output */}
-                <div className="speech-readout" aria-live="polite">
-                  <p>{speech}</p>
-                </div>
-              </section>
-
+            {/* Right / Below: Thermometer Needs + Uni Favors */}
+            <div className="game-side-col">
               <MoodTelemetry
                 mood={mood}
                 patience={patience}
                 hunger={hunger}
                 beverage={beverage}
                 lastDelta={lastDelta}
-              />
-
-              {/* Deadpan System Telemetry Log */}
-              <section className="system-log-box" aria-label="Hardware Telemetry Log">
-                <div className="system-log-head">SYSTEM TELEMETRY STREAM</div>
-                <ul className="system-log-list">
-                  {logs.slice(0, 4).map((line, i) => (
-                    <li key={`${i}-${line}`}>{line}</li>
-                  ))}
-                </ul>
-              </section>
-            </div>
-
-            {/* RIGHT COLUMN: Tactile Hardware Keypad */}
-            <div className="console-deck-col">
-              <HardwareDeck
-                armedModifier={armedModifier}
-                onToggleModifier={handleToggleModifier}
-                onTriggerKey={handleTriggerKey}
-                onReset={handleResetPinhole}
-                unlockedCombos={activeOperator.unlockedCombos || []}
+                unlockedCount={(activeOperator.unlockedCombos || []).length}
                 totalCombos={DISCOVERABLE_COMBOS.length}
                 onOpenCombos={() => setCombosOpen(true)}
-                blackHoldProgress={blackHoldProgress}
-                onBlackDown={handleBlackDown}
-                onBlackUp={handleBlackUp}
+              />
+
+              <FavorsPanel
+                operator={activeOperator}
+                favorsCount={favorsCount}
+                onUseFavor={handleUseFavor}
               />
             </div>
           </div>
@@ -1117,7 +1060,6 @@ export default function App() {
         )}
       </main>
 
-      {/* Native Modals */}
       <OperatorModal
         open={operatorModalOpen}
         onClose={() => setOperatorModalOpen(false)}
