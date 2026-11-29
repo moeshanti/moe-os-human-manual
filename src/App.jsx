@@ -11,6 +11,7 @@ import ManualView from "./components/ManualView";
 import MicroTour from "./components/MicroTour";
 import MoodTelemetry from "./components/MoodTelemetry";
 import OperatorModal from "./components/OperatorModal";
+import PreIntroSplash from "./components/PreIntroSplash";
 import SplashScreen from "./components/SplashScreen";
 import ThreeGameStage from "./components/ThreeGameStage";
 import UpdateBanner from "./components/UpdateBanner";
@@ -52,6 +53,7 @@ const STICKER_SLOTS = [
 
 export default function App() {
   const [entered, setEntered] = useState(false);
+  const [showPreSplash, setShowPreSplash] = useState(true);
   const [showTour, setShowTour] = useState(() => !hasSeenMicroTour());
   const [mode, setMode] = useState("play"); // "play" | "levels" | "manual" | "leaderboard"
 
@@ -1009,6 +1011,20 @@ export default function App() {
   const liveObjectives = activeLevel
     ? activeLevel.checkObjectives(levelRunRef.current, mood)
     : [];
+
+  if (!entered && showPreSplash) {
+    return (
+      <>
+        {waitingWorker && (
+          <UpdateBanner
+            onApplyUpdate={() => waitingWorker.postMessage({ type: "SKIP_WAITING" })}
+            onDismiss={() => setWaitingWorker(null)}
+          />
+        )}
+        <PreIntroSplash onFinish={() => setShowPreSplash(false)} />
+      </>
+    );
+  }
 
   if (!entered) {
     return (
