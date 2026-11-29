@@ -34,14 +34,14 @@ export const FAVORS_BY_RELATIONSHIP = {
     },
     {
       id: "whatsapp_sticker",
-      icon: "🤣",
-      title: "Funny WA Sticker",
+      icon: "👶",
+      title: "Funny Baby Sticker",
       cost: 2,
-      hint: "+34° Mood • Instant WhatsApp laugh!",
+      hint: "+34° Mood • Hilarious WA baby sticker!",
       operatorLine: () =>
-        `Sending you my funniest WhatsApp sticker right now—check your chat! 🤣`,
+        `Sending you a hilarious baby sticker on WhatsApp right now—check your chat! 👶🤣`,
       moeReply: (name) =>
-        `Ha ha ha! Okay ${name}, how do you ALWAYS have the funniest WhatsApp stickers in the world?! Mood instantly saved!`,
+        `Ha ha ha! Okay ${name}, where do you even FIND these crazy baby stickers?! Mood instantly saved!`,
       effects: { mood: 34, patience: 25, hunger: 100, beverage: 20, clearIceAge: true },
       moeExpr: "laugh",
       halaExpr: "laugh",

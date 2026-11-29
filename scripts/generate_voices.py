@@ -100,8 +100,8 @@ CLIPS = [
     ("op_favor_uni_nostalgia", HALA_VOICE, "+3%", "Come on Moe, we survived university together! You literally cannot stay mad at Hallouche!"),
     ("moe_favor_uni_nostalgia", MOE_VOICE, "+2%", "Okay fine, pulling the university card is an unfair cheat code. I'm smiling!"),
 
-    ("op_favor_whatsapp_sticker", HALA_VOICE, "+4%", "Sending you my funniest WhatsApp sticker right now—check your chat!"),
-    ("moe_favor_whatsapp_sticker", MOE_VOICE, "+4%", "Ha ha ha! Okay Hallouche, how do you always have the funniest WhatsApp stickers in the world?! Mood saved!"),
+    ("op_favor_whatsapp_sticker", HALA_VOICE, "+4%", "Sending you a hilarious baby sticker on WhatsApp right now—check your chat!"),
+    ("moe_favor_whatsapp_sticker", MOE_VOICE, "+4%", "Ha ha ha! Okay Hallouche, where do you even find these crazy baby stickers?! Mood instantly saved!"),
 
     ("op_favor_bestie_immunity", HALA_VOICE, "+5%", "Cashing in my official Uni Bestie Immunity Pass! All wrong buttons officially deleted!"),
     ("moe_favor_bestie_immunity", MOE_VOICE, "+4%", "Alright, immunity pass accepted! Even after pushing Black, I can't stop laughing!"),

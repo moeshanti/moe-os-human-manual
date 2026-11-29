@@ -35,10 +35,10 @@ import {
 const HOLD_DURATION_MS = 1600;
 
 const WA_STICKERS = [
-  { id: 1, caption: "WHO PUSHED THAT BUTTON?! 😂" },
-  { id: 2, caption: "OFFICIAL PEACE TREATY 🕊️😂" },
-  { id: 3, caption: "ZERO WRONG BUTTONS TODAY ✅" },
-  { id: 4, caption: "DRAMA CANCELLED BY STICKER 🤣" },
+  { id: "laugh", image: "/assets/stickers/baby-laugh.png", caption: "WHO PUSHED THAT BUTTON?! 😂👶" },
+  { id: "sideeye", image: "/assets/stickers/baby-sideeye.png", caption: "WAIT... DID I PUSH BLACK?! 👀👶" },
+  { id: "dance", image: "/assets/stickers/baby-dance.png", caption: "DRAMA CANCELLED — DANCE BREAK! 🕺👶" },
+  { id: "wonder", image: "/assets/stickers/baby-wonder.png", caption: "FAIRUZ FIXED EVERYTHING?! 🤯👶" },
 ];
 
 export default function App() {
@@ -511,6 +511,16 @@ export default function App() {
     ]
   );
 
+  const showNextBabySticker = useCallback(() => {
+    const sticker = WA_STICKERS[stickerIndexRef.current % WA_STICKERS.length];
+    stickerIndexRef.current += 1;
+    setActiveSticker(sticker);
+    if (stickerTimerRef.current) window.clearTimeout(stickerTimerRef.current);
+    stickerTimerRef.current = window.setTimeout(() => {
+      setActiveSticker((curr) => (curr?.id === sticker.id ? null : curr));
+    }, 6500);
+  }, []);
+
   const applyFavorEffects = useCallback(
     (favor, selectedSong = null) => {
       if (favorsCount < favor.cost) return;
@@ -552,13 +562,7 @@ export default function App() {
       setOverlayFx(favor.overlay || "hearts");
 
       if (favor.id === "whatsapp_sticker") {
-        const sticker = WA_STICKERS[stickerIndexRef.current % WA_STICKERS.length];
-        stickerIndexRef.current += 1;
-        setActiveSticker(sticker);
-        if (stickerTimerRef.current) window.clearTimeout(stickerTimerRef.current);
-        stickerTimerRef.current = window.setTimeout(() => {
-          setActiveSticker((curr) => (curr?.id === sticker.id ? null : curr));
-        }, 6500);
+        showNextBabySticker();
       }
 
       if (selectedSong) {
@@ -724,7 +728,8 @@ export default function App() {
     soundEngine.playKeyThock("pinhole");
     setArmedModifier(null);
     fireAction("reset");
-  }, [fireAction]);
+    showNextBabySticker();
+  }, [fireAction, showNextBabySticker]);
 
   useEffect(() => {
     if (!entered) return;
@@ -1191,6 +1196,7 @@ export default function App() {
                   setFairuzJukeboxOpen(true);
                 }}
                 activeSticker={activeSticker}
+                onNextSticker={showNextBabySticker}
                 onCloseSticker={() => setActiveSticker(null)}
                 onTriggerKey={handleTriggerKey}
                 onToggleModifier={handleToggleModifier}

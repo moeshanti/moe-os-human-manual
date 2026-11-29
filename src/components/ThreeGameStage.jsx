@@ -184,6 +184,7 @@ export default function ThreeGameStage({
   onCloseFairuzSong,
   onOpenFairuzJukebox,
   activeSticker,
+  onNextSticker,
   onCloseSticker,
   onTriggerKey,
   onToggleModifier,
@@ -943,20 +944,29 @@ export default function ThreeGameStage({
       )}
 
       {activeSticker && (
-        <div className="wa-sticker-popup" role="region" aria-label="Funny WhatsApp Sticker">
+        <div className="wa-sticker-popup" role="region" aria-label="Funny Baby WhatsApp Sticker">
           <img
-            src={halaSrc}
-            alt="Sticker badge"
+            src={activeSticker.image}
+            alt="Funny baby WhatsApp sticker"
             className="wa-sticker-avatar"
-            width={56}
-            height={56}
+            width={74}
+            height={74}
           />
           <div className="wa-sticker-body">
             <div className="wa-sticker-meta">
-              <span>WhatsApp • Funny Sticker 🤣</span>
+              <span>WhatsApp • Baby Sticker 👶🤣</span>
               <span className="wa-ticks" aria-hidden="true">✓✓</span>
             </div>
             <strong className="wa-sticker-text">{activeSticker.caption}</strong>
+            <div className="fairuz-popup-actions">
+              <button
+                type="button"
+                className="wa-next-btn"
+                onClick={() => onNextSticker?.()}
+              >
+                Another 👶
+              </button>
+            </div>
           </div>
           <button
             type="button"
