@@ -1,62 +1,73 @@
 /**
- * Natural Web Audio SFX + Toybox Music + Male (Moe) & Female (Haloush) Two-Way Speech Engine.
+ * Studio Audio Engine v2.1.0
+ * - Pre-rendered Neural Human Voice MP3s (Andrew = Moe male, Ava = Haloush female)
+ * - Auto-ducking Lo-Fi Chill-Hop / Rhodes Electric Piano synth groove (zero 8-bit Pac-Man beeps)
+ * - Clean mechanical tactile switch SFX
  */
 
-const MALE_VOICE_HINTS = [
-  "daniel",
-  "alex",
-  "aaron",
-  "arthur",
-  "oliver",
-  "fred",
-  "ralph",
-  "albert",
-  "bruce",
-  "junior",
-  "tom",
-  "rishi",
-  "lee",
-  "google uk english male",
-  "google us english male",
-  "male",
-  "guy",
-  "david",
-  "mark",
+const ROBOTIC_VOICE_DENYLIST = [
+  "albert", "bad news", "bahh", "bells", "boing", "bubbles", "cellos",
+  "fred", "good news", "jester", "junior", "organ", "ralph", "superstar",
+  "trinoids", "whisper", "wobble", "zarvox", "espeak", "compact",
 ];
 
-const FEMALE_VOICE_HINTS = [
-  "samantha",
-  "karen",
-  "moira",
-  "tessa",
-  "serena",
-  "victoria",
-  "kate",
-  "fiona",
-  "veena",
-  "allison",
-  "ava",
-  "susan",
-  "zoe",
-  "google uk english female",
-  "female",
-  "girl",
-  "zira",
-];
+// Lush jazz-pop Rhodes chord voicings (Hz)
+const LOFI_PROGRESSIONS = {
+  happy: [
+    { bass: 87.31, chord: [174.61, 220.0, 261.63, 329.63, 392.0] },   // Fmaj9
+    { bass: 82.41, chord: [164.81, 196.0, 246.94, 293.66, 392.0] },   // Em7
+    { bass: 73.42, chord: [146.83, 174.61, 220.0, 261.63, 329.63] },  // Dm9
+    { bass: 65.41, chord: [130.81, 164.81, 196.0, 246.94, 293.66] },  // Cmaj9
+  ],
+  love: [
+    { bass: 65.41, chord: [130.81, 164.81, 196.0, 246.94, 293.66] },  // Cmaj9
+    { bass: 110.0, chord: [220.0, 261.63, 329.63, 392.0, 493.88] },   // Am9
+    { bass: 87.31, chord: [174.61, 220.0, 261.63, 329.63, 392.0] },   // Fmaj9
+    { bass: 98.0, chord: [196.0, 246.94, 329.63, 349.23, 440.0] },    // G13
+  ],
+  standby: [
+    { bass: 73.42, chord: [146.83, 174.61, 220.0, 261.63, 329.63] },  // Dm9
+    { bass: 98.0, chord: [196.0, 233.08, 293.66, 349.23, 440.0] },    // Gm9
+    { bass: 116.54, chord: [233.08, 293.66, 349.23, 440.0] },         // Bbmaj7
+    { bass: 110.0, chord: [220.0, 293.66, 329.63, 392.0] },           // A7sus4
+  ],
+  overthink: [
+    { bass: 73.42, chord: [146.83, 174.61, 220.0, 261.63] },          // Dm7
+    { bass: 92.5, chord: [185.0, 220.0, 277.18, 329.63] },            // F#m7b5 mood
+    { bass: 87.31, chord: [174.61, 207.65, 261.63, 311.13] },         // Fm7
+    { bass: 65.41, chord: [130.81, 164.81, 196.0, 246.94] },          // Cmaj7
+  ],
+  hungry: [
+    { bass: 82.41, chord: [164.81, 196.0, 246.94, 293.66] },
+    { bass: 73.42, chord: [146.83, 174.61, 220.0, 261.63] },
+    { bass: 69.3, chord: [138.59, 174.61, 207.65, 261.63] },
+    { bass: 65.41, chord: [130.81, 164.81, 196.0, 246.94] },
+  ],
+  rage: [
+    { bass: 65.41, chord: [130.81, 155.56, 196.0, 233.08, 293.66] },  // Cm9 smooth heist
+    { bass: 103.83, chord: [207.65, 261.63, 311.13, 392.0] },         // Abmaj7
+    { bass: 87.31, chord: [174.61, 207.65, 261.63, 311.13, 392.0] },  // Fm9
+    { bass: 98.0, chord: [196.0, 246.94, 311.13, 349.23] },           // G7#5
+  ],
+};
 
 class SoundEngine {
   constructor() {
     this.ctx = null;
     this.master = null;
     this.musicGain = null;
+    this.musicBus = null;
     this.musicEnabled = true;
     this.voiceEnabled = true;
     this.unlocked = false;
-    this.musicMood = "standby";
+    this.musicMood = "happy";
     this.musicTimer = null;
     this.stepIndex = 0;
+
     this.voices = [];
     this.speechToken = 0;
+    this.activeAudio = null;
+    this.audioPool = new Map();
 
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       const refresh = () => {
@@ -77,13 +88,38 @@ class SoundEngine {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return null;
       this.ctx = new AudioCtx();
+
       this.master = this.ctx.createGain();
-      this.master.gain.value = 0.72;
+      this.master.gain.value = 0.8;
       this.master.connect(this.ctx.destination);
 
+      // Warm Lo-Fi Bus: Low-pass filter + subtle tape echo
       this.musicGain = this.ctx.createGain();
-      this.musicGain.gain.value = this.musicEnabled ? 0.09 : 0.0;
+      this.musicGain.gain.value = this.musicEnabled ? 0.14 : 0.0;
       this.musicGain.connect(this.master);
+
+      const warmthFilter = this.ctx.createBiquadFilter();
+      warmthFilter.type = "lowpass";
+      warmthFilter.frequency.value = 1450;
+      warmthFilter.Q.value = 0.6;
+      warmthFilter.connect(this.musicGain);
+
+      const delay = this.ctx.createDelay();
+      delay.delayTime.value = 0.28;
+      const delayFb = this.ctx.createGain();
+      delayFb.gain.value = 0.22;
+      const delayWet = this.ctx.createGain();
+      delayWet.gain.value = 0.24;
+
+      delay.connect(delayFb);
+      delayFb.connect(delay);
+      delay.connect(delayWet);
+      delayWet.connect(warmthFilter);
+
+      this.musicBus = this.ctx.createGain();
+      this.musicBus.gain.value = 1.0;
+      this.musicBus.connect(warmthFilter);
+      this.musicBus.connect(delay);
     }
     if (this.ctx.state === "suspended") {
       this.ctx.resume().catch(() => {});
@@ -105,21 +141,24 @@ class SoundEngine {
       }
       this.unlocked = true;
     }
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      try {
-        this.voices = window.speechSynthesis.getVoices() || [];
-      } catch {
-        // Ignore
-      }
+    if (!this.activeAudio && typeof Audio !== "undefined") {
+      this.activeAudio = new Audio();
+      this.activeAudio.preload = "auto";
     }
     this.startMusicLoop();
+  }
+
+  duckMusic(isSpeaking) {
+    if (!this.musicGain || !this.ctx) return;
+    const target = !this.musicEnabled ? 0.0 : isSpeaking ? 0.045 : 0.14;
+    this.musicGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.12);
   }
 
   setMusicEnabled(enabled) {
     this.musicEnabled = enabled;
     if (this.musicGain && this.ctx) {
       this.musicGain.gain.setTargetAtTime(
-        enabled ? 0.09 : 0.0,
+        enabled ? 0.14 : 0.0,
         this.ctx.currentTime,
         0.08
       );
@@ -131,130 +170,275 @@ class SoundEngine {
 
   setVoiceEnabled(enabled) {
     this.voiceEnabled = enabled;
-    if (!enabled && typeof window !== "undefined" && "speechSynthesis" in window) {
-      this.speechToken += 1;
+    if (!enabled) {
+      this.stopSpeech();
+    }
+  }
+
+  stopSpeech() {
+    this.speechToken += 1;
+    if (this.activeAudio) {
+      try {
+        this.activeAudio.pause();
+        this.activeAudio.currentTime = 0;
+      } catch {
+        // Ignore
+      }
+    }
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
       try {
         window.speechSynthesis.cancel();
       } catch {
         // Ignore
       }
     }
+    this.duckMusic(false);
   }
 
   setMusicMood(moodKey) {
     this.musicMood = moodKey;
   }
 
-  pickVoice(gender = "male") {
-    if (!this.voices || this.voices.length === 0) {
+  playAudioClip(url, token) {
+    return new Promise((resolve) => {
+      if (token !== this.speechToken || typeof Audio === "undefined") {
+        resolve(false);
+        return;
+      }
+      const audio = this.activeAudio || new Audio();
+      this.activeAudio = audio;
+
+      let settled = false;
+      const done = (ok) => {
+        if (settled) return;
+        settled = true;
+        audio.onended = null;
+        audio.onerror = null;
+        resolve(ok);
+      };
+
+      audio.onended = () => done(true);
+      audio.onerror = () => done(false);
+      audio.src = url;
+      audio.volume = 0.96;
+
+      const p = audio.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(() => done(false));
+      }
+      // Safety guard
+      window.setTimeout(() => done(true), 12000);
+    });
+  }
+
+  pickNaturalVoice(gender = "male") {
+    if (!this.voices?.length && typeof window !== "undefined" && "speechSynthesis" in window) {
       try {
-        this.voices = window.speechSynthesis?.getVoices() || [];
+        this.voices = window.speechSynthesis.getVoices() || [];
       } catch {
         this.voices = [];
       }
     }
-    const enVoices = this.voices.filter((v) =>
-      (v.lang || "").toLowerCase().startsWith("en")
-    );
-    const pool = enVoices.length > 0 ? enVoices : this.voices;
-    if (!pool.length) return null;
+    const clean = (this.voices || []).filter((v) => {
+      const n = v.name.toLowerCase();
+      return (v.lang || "").toLowerCase().startsWith("en") &&
+        !ROBOTIC_VOICE_DENYLIST.some((bad) => n.includes(bad));
+    });
+    if (!clean.length) return null;
 
-    const hints = gender === "female" ? FEMALE_VOICE_HINTS : MALE_VOICE_HINTS;
-    const otherHints = gender === "female" ? MALE_VOICE_HINTS : FEMALE_VOICE_HINTS;
+    const femaleHints = ["ava", "samantha", "serena", "karen", "moira", "tessa", "victoria", "allison", "zoe", "female"];
+    const maleHints = ["andrew", "daniel", "alex", "oliver", "aaron", "arthur", "tom", "david", "male"];
+    const hints = gender === "female" ? femaleHints : maleHints;
 
     for (const h of hints) {
-      const match = pool.find((v) => v.name.toLowerCase().includes(h));
+      const match = clean.find((v) => v.name.toLowerCase().includes(h));
       if (match) return match;
     }
-    // Avoid accidentally casting the opposite gender if avoidable
-    const neutral = pool.find(
-      (v) => !otherHints.some((oh) => v.name.toLowerCase().includes(oh))
-    );
-    return neutral || pool[0];
+    return clean[0];
   }
 
-  speakExchange({
-    operatorLine = "",
-    operatorGender = "female",
-    moeLine = "",
-    moeMood = "happy",
-    onSpeakerChange = null,
-  }) {
-    if (!this.voiceEnabled) return;
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-
-    const token = ++this.speechToken;
-    try {
-      window.speechSynthesis.cancel();
-    } catch {
-      // Ignore
-    }
-
-    const speakSingle = (text, gender, moodKey, onDone) => {
-      if (token !== this.speechToken || !text) {
-        onDone?.();
+  speakBrowserFallback(text, gender, token) {
+    return new Promise((resolve) => {
+      if (token !== this.speechToken || !text || typeof window === "undefined" || !("speechSynthesis" in window)) {
+        resolve();
         return;
       }
       try {
         const u = new SpeechSynthesisUtterance(text);
-        const voice = this.pickVoice(gender);
+        const voice = this.pickNaturalVoice(gender);
         if (voice) u.voice = voice;
+        u.pitch = 1.0; // Never warp pitch artificially
+        u.rate = 1.02;
         u.volume = 0.9;
-
-        if (gender === "female") {
-          u.pitch = 1.12;
-          u.rate = 1.05;
-        } else {
-          // Warm natural male tone for Moe
-          if (moodKey === "rage" || moodKey === "annoyed") {
-            u.pitch = 0.82;
-            u.rate = 1.08;
-          } else if (moodKey === "overthink") {
-            u.pitch = 0.88;
-            u.rate = 0.96;
-          } else if (moodKey === "caffeine") {
-            u.pitch = 1.05;
-            u.rate = 1.26;
-          } else {
-            u.pitch = 0.88;
-            u.rate = 1.01;
-          }
-        }
-
-        let finished = false;
-        const finish = () => {
-          if (finished) return;
-          finished = true;
-          onDone?.();
+        let done = false;
+        const fin = () => {
+          if (done) return;
+          done = true;
+          resolve();
         };
-        u.onend = finish;
-        u.onerror = finish;
-        // Safety guard in case Safari/Chrome stalls onend
-        window.setTimeout(finish, Math.max(1800, text.length * 75));
+        u.onend = fin;
+        u.onerror = fin;
+        window.setTimeout(fin, Math.max(2000, text.length * 75));
         window.speechSynthesis.speak(u);
       } catch {
-        onDone?.();
+        resolve();
       }
-    };
+    });
+  }
 
+  async speakExchange({
+    clipId = "",
+    operatorLine = "",
+    operatorGender = "female",
+    moeLine = "",
+    onSpeakerChange = null,
+  }) {
+    if (!this.voiceEnabled) return;
+    this.stopSpeech();
+    const token = this.speechToken;
+    this.duckMusic(true);
+
+    // 1. Operator (Haloush / Guest) speaks first
     if (operatorLine) {
       onSpeakerChange?.("operator");
-      speakSingle(operatorLine, operatorGender, "happy", () => {
-        if (token !== this.speechToken) return;
-        onSpeakerChange?.("moe");
-        speakSingle(moeLine, "male", moeMood, () => {
-          if (token === this.speechToken) onSpeakerChange?.(null);
-        });
-      });
-    } else if (moeLine) {
+      let playedMp3 = false;
+      if (clipId && operatorGender === "female") {
+        playedMp3 = await this.playAudioClip(`/assets/voices/op_${clipId}.mp3`, token);
+      }
+      if (!playedMp3 && token === this.speechToken) {
+        await this.speakBrowserFallback(operatorLine, operatorGender, token);
+      }
+    }
+
+    if (token !== this.speechToken) return;
+
+    // 2. Moe replies warmly in male neural voice
+    if (moeLine) {
       onSpeakerChange?.("moe");
-      speakSingle(moeLine, "male", moeMood, () => {
-        if (token === this.speechToken) onSpeakerChange?.(null);
-      });
+      let playedMp3 = false;
+      if (clipId) {
+        playedMp3 = await this.playAudioClip(`/assets/voices/moe_${clipId}.mp3`, token);
+      }
+      if (!playedMp3 && token === this.speechToken) {
+        await this.speakBrowserFallback(moeLine, "male", token);
+      }
+    }
+
+    if (token === this.speechToken) {
+      onSpeakerChange?.(null);
+      this.duckMusic(false);
     }
   }
 
-  tone(freq, dur, type = "sine", vol = 0.22, delay = 0, targetGain = null, slideTo = null) {
+  // Warm Rhodes Electric Piano chord voice (sine + gentle 2nd harmonic)
+  playRhodesNote(freq, dur, vol = 0.12, delay = 0) {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.musicBus) return;
+    const now = ctx.currentTime + delay;
+
+    const osc1 = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    const g = ctx.createGain();
+
+    osc1.type = "sine";
+    osc1.frequency.setValueAtTime(freq, now);
+    osc2.type = "triangle";
+    osc2.frequency.setValueAtTime(freq * 2, now);
+
+    const g2 = ctx.createGain();
+    g2.gain.setValueAtTime(0.16, now);
+    g2.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(vol, now + 0.035);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+    osc1.connect(g);
+    osc2.connect(g2);
+    g2.connect(g);
+    g.connect(this.musicBus);
+
+    osc1.start(now);
+    osc2.start(now);
+    osc1.stop(now + dur + 0.05);
+    osc2.stop(now + dur + 0.05);
+  }
+
+  playSubBass(freq, dur, vol = 0.24) {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.musicBus) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(vol, now + 0.04);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(g);
+    g.connect(this.musicBus);
+    osc.start(now);
+    osc.stop(now + dur + 0.04);
+  }
+
+  playSoftKick() {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.musicBus) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(108, now);
+    osc.frequency.exponentialRampToValueAtTime(42, now + 0.14);
+    g.gain.setValueAtTime(0.28, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+    osc.connect(g);
+    g.connect(this.musicBus);
+    osc.start(now);
+    osc.stop(now + 0.2);
+  }
+
+  playBrushedHat(vol = 0.045) {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.musicBus) return;
+    const now = ctx.currentTime;
+    const sampleCount = Math.floor(ctx.sampleRate * 0.045);
+    const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < sampleCount; i++) data[i] = Math.random() * 2 - 1;
+
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    const hp = ctx.createBiquadFilter();
+    hp.type = "highpass";
+    hp.frequency.value = 6200;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(vol, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.04);
+    src.connect(hp);
+    hp.connect(g);
+    g.connect(this.musicBus);
+    src.start(now);
+  }
+
+  playSoftRim() {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.musicBus) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(760, now);
+    osc.frequency.exponentialRampToValueAtTime(340, now + 0.04);
+    g.gain.setValueAtTime(0.09, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+    osc.connect(g);
+    g.connect(this.musicBus);
+    osc.start(now);
+    osc.stop(now + 0.06);
+  }
+
+  tone(freq, dur, type = "sine", vol = 0.18, delay = 0, slideTo = null) {
     const ctx = this.ensureContext();
     if (!ctx || !this.master) return;
     const now = ctx.currentTime + delay;
@@ -262,34 +446,30 @@ class SoundEngine {
     const g = ctx.createGain();
     osc.type = type;
     osc.frequency.setValueAtTime(freq, now);
-    if (slideTo) {
-      osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), now + dur);
-    }
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), now + dur);
     g.gain.setValueAtTime(0.0001, now);
     g.gain.linearRampToValueAtTime(vol, now + 0.012);
     g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
     osc.connect(g);
-    g.connect(targetGain || this.master);
+    g.connect(this.master);
     osc.start(now);
     osc.stop(now + dur + 0.03);
   }
 
-  noiseBurst(dur = 0.25, filterFreq = 1800, vol = 0.14, delay = 0) {
+  noiseBurst(dur = 0.25, filterFreq = 1800, vol = 0.12, delay = 0) {
     const ctx = this.ensureContext();
     if (!ctx || !this.master) return;
     const now = ctx.currentTime + delay;
     const sampleCount = Math.floor(ctx.sampleRate * dur);
     const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
     const data = buffer.getChannelData(0);
-    for (let i = 0; i < sampleCount; i++) {
-      data[i] = Math.random() * 2 - 1;
-    }
+    for (let i = 0; i < sampleCount; i++) data[i] = Math.random() * 2 - 1;
     const src = ctx.createBufferSource();
     src.buffer = buffer;
     const filter = ctx.createBiquadFilter();
     filter.type = "bandpass";
     filter.frequency.setValueAtTime(filterFreq, now);
-    filter.Q.value = 1.6;
+    filter.Q.value = 1.4;
     const g = ctx.createGain();
     g.gain.setValueAtTime(0.001, now);
     g.gain.linearRampToValueAtTime(vol, now + 0.02);
@@ -303,14 +483,16 @@ class SoundEngine {
   playKeyThock(variant = "primary") {
     if (!this.voiceEnabled && variant !== "ui") return;
     if (variant === "modifier") {
-      this.tone(760, 0.05, "triangle", 0.14, 0, null, 1080);
+      this.tone(540, 0.045, "sine", 0.12, 0, 720);
       return;
     }
     if (variant === "pinhole") {
-      this.tone(1400, 0.04, "sine", 0.1, 0, null, 800);
+      this.tone(980, 0.04, "sine", 0.1, 0, 520);
       return;
     }
-    this.tone(240, 0.055, "triangle", 0.18, 0, null, 120);
+    // Deep warm custom mechanical switch thock
+    this.tone(155, 0.06, "sine", 0.22, 0, 62);
+    this.noiseBurst(0.025, 900, 0.055, 0);
   }
 
   playSfx(sfx) {
@@ -318,79 +500,59 @@ class SoundEngine {
     switch (sfx) {
       case "laugh":
       case "blue":
-        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) =>
-          this.tone(f, 0.12, "triangle", 0.15, i * 0.05)
+        [523.25, 659.25, 783.99, 987.77].forEach((f, i) =>
+          this.tone(f, 0.18, "sine", 0.12, i * 0.045)
         );
         break;
       case "white":
-        this.tone(440, 0.12, "sine", 0.12, 0);
-        this.tone(554.37, 0.14, "sine", 0.1, 0.06);
+        this.tone(440, 0.14, "sine", 0.1, 0);
+        this.tone(554.37, 0.16, "sine", 0.08, 0.05);
         break;
       case "overthink":
-        [392, 415.3, 392, 349.23, 392].forEach((f, i) =>
-          this.tone(f, 0.1, "triangle", 0.11, i * 0.08)
-        );
+        this.tone(392, 0.14, "sine", 0.11, 0);
+        this.tone(369.99, 0.16, "sine", 0.1, 0.09);
         break;
       case "annoyed":
-        this.tone(185, 0.18, "sawtooth", 0.12, 0, null, 130);
-        this.tone(145, 0.22, "sawtooth", 0.12, 0.11, null, 105);
+        this.tone(210, 0.14, "triangle", 0.14, 0, 145);
         break;
       case "rage":
-        this.tone(240, 0.18, "sawtooth", 0.18, 0, null, 120);
-        this.tone(280, 0.18, "sawtooth", 0.18, 0.15, null, 110);
-        this.noiseBurst(0.4, 2800, 0.16, 0.08);
+        this.tone(140, 0.25, "triangle", 0.18, 0, 75);
+        this.noiseBurst(0.36, 2200, 0.14, 0.06);
         break;
       case "food":
-        this.noiseBurst(0.06, 2200, 0.12, 0);
-        this.tone(587.33, 0.12, "triangle", 0.14, 0.1);
-        this.tone(783.99, 0.15, "triangle", 0.14, 0.18);
-        break;
       case "drink":
-        [360, 480, 640, 820].forEach((f, i) =>
-          this.tone(f, 0.08, "sine", 0.13, i * 0.05, null, f * 1.18)
-        );
+        this.tone(420, 0.09, "sine", 0.12, 0, 680);
+        this.tone(680, 0.12, "sine", 0.1, 0.06, 880);
         break;
       case "caffeine":
-        [440, 554, 659, 880, 1108, 1318, 1760].forEach((f, i) =>
-          this.tone(f, 0.06, "square", 0.09, i * 0.035)
+        [523, 659, 784, 1046, 1318].forEach((f, i) =>
+          this.tone(f, 0.07, "sine", 0.1, i * 0.035)
         );
         break;
       case "love":
-        [523.25, 659.25, 783.99, 987.77, 1318.5].forEach((f, i) =>
-          this.tone(f, 0.24, "sine", 0.13, i * 0.06)
-        );
-        break;
       case "gift":
-        [587.33, 739.99, 880, 1174.66].forEach((f, i) =>
-          this.tone(f, 0.14, "triangle", 0.15, i * 0.055)
+      case "super":
+        [523.25, 659.25, 783.99, 987.77, 1174.66].forEach((f, i) =>
+          this.tone(f, 0.28, "sine", 0.11, i * 0.055)
         );
         break;
       case "frost":
-        [1567.98, 1396.91, 1174.66, 987.77].forEach((f, i) =>
-          this.tone(f, 0.2, "sine", 0.12, i * 0.065)
-        );
-        break;
-      case "super":
-        [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((f, i) =>
-          this.tone(f, 0.13, "triangle", 0.16, i * 0.045)
+        [1318.5, 1174.66, 987.77].forEach((f, i) =>
+          this.tone(f, 0.24, "sine", 0.1, i * 0.06)
         );
         break;
       case "reset":
-        this.tone(280, 0.3, "sine", 0.14, 0, null, 780);
+        this.tone(320, 0.25, "sine", 0.13, 0, 680);
         break;
       case "achievement":
-        [659.25, 880, 1174.66, 1567.98].forEach((f, i) =>
-          this.tone(f, 0.14, "triangle", 0.14, i * 0.055)
-        );
-        break;
       case "levelWin":
-        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) =>
-          this.tone(f, 0.2, "triangle", 0.16, i * 0.07)
+        [587.33, 739.99, 880, 1174.66].forEach((f, i) =>
+          this.tone(f, 0.2, "sine", 0.12, i * 0.06)
         );
         break;
       case "levelFail":
-        [330, 293.66, 261.63, 196].forEach((f, i) =>
-          this.tone(f, 0.18, "sawtooth", 0.11, i * 0.1)
+        [329.63, 293.66, 246.94].forEach((f, i) =>
+          this.tone(f, 0.2, "sine", 0.1, i * 0.1)
         );
         break;
       default:
@@ -400,26 +562,39 @@ class SoundEngine {
 
   startMusicLoop() {
     if (this.musicTimer) return;
-    const patterns = {
-      happy: { notes: [261.63, 329.63, 392.0, 493.88, 392.0, 329.63, 293.66, 392.0], wave: "triangle", dur: 0.2 },
-      love: { notes: [261.63, 329.63, 392.0, 493.88, 523.25, 493.88, 392.0, 329.63], wave: "sine", dur: 0.26 },
-      standby: { notes: [220.0, 261.63, 293.66, 261.63, 220.0, 246.94, 261.63, 246.94], wave: "sine", dur: 0.24 },
-      overthink: { notes: [246.94, 0, 261.63, 246.94, 233.08, 0, 220.0, 233.08], wave: "triangle", dur: 0.14 },
-      hungry: { notes: [196.0, 185.0, 174.61, 0, 164.81, 174.61, 185.0, 0], wave: "sine", dur: 0.28 },
-      rage: { notes: [110.0, 116.54, 110.0, 130.81, 110.0, 123.47, 103.83, 98.0], wave: "sawtooth", dur: 0.14 },
-    };
-
+    // 84 BPM 8th-note grid (~357ms per step, 8 steps per bar, 4 bars = 32 steps)
     this.musicTimer = window.setInterval(() => {
-      if (!this.musicEnabled || !this.ctx || this.ctx.state !== "running" || !this.musicGain) {
-        return;
-      }
-      const pat = patterns[this.musicMood] || patterns.standby;
-      const note = pat.notes[this.stepIndex % pat.notes.length];
+      if (!this.musicEnabled || !this.ctx || this.ctx.state !== "running") return;
+
+      const prog = LOFI_PROGRESSIONS[this.musicMood] || LOFI_PROGRESSIONS.happy;
+      const stepInBar = this.stepIndex % 8;
+      const barIndex = Math.floor(this.stepIndex / 8) % prog.length;
+      const bar = prog[barIndex];
       this.stepIndex += 1;
-      if (note > 0) {
-        this.tone(note, pat.dur, pat.wave, 0.34, 0, this.musicGain);
+
+      // Bar downbeat: warm Rhodes chord + sub-bass
+      if (stepInBar === 0) {
+        this.playSubBass(bar.bass, 2.4, 0.22);
+        bar.chord.forEach((freq, idx) =>
+          this.playRhodesNote(freq, 2.3, 0.085, idx * 0.025)
+        );
+        this.playSoftKick();
+      } else if (stepInBar === 3) {
+        this.playSoftKick();
+      } else if (stepInBar === 5) {
+        // Gentle syncopated Rhodes chord re-touch
+        bar.chord.slice(1, 4).forEach((freq, idx) =>
+          this.playRhodesNote(freq, 0.9, 0.055, idx * 0.02)
+        );
       }
-    }, 340);
+
+      if (stepInBar === 2 || stepInBar === 6) {
+        this.playSoftRim();
+      }
+      if (stepInBar % 2 === 1) {
+        this.playBrushedHat(0.036);
+      }
+    }, 357);
   }
 }
 

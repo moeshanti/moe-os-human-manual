@@ -5,19 +5,50 @@ import { HALA_AVATARS, MOE_AVATARS } from "../data/relationships";
 
 const KEY_LAYOUT = [
   // Row 1: Primary 3D Keys
-  { id: "blue", row: 0, x: -1.72, z: -0.78, w: 1.48, d: 0.92, h: 0.34, bg: "#2563EB", fg: "#FFFFFF", emoji: "💙", title: "BLUE", sub: "Laugh" },
-  { id: "white", row: 0, x: 0.0, z: -0.78, w: 1.48, d: 0.92, h: 0.34, bg: "#FFFFFF", fg: "#1E293B", emoji: "🤍", title: "WHITE", sub: "Cool" },
-  { id: "black", row: 0, x: 1.72, z: -0.78, w: 1.48, d: 0.92, h: 0.34, bg: "#1E222B", fg: "#FFFFFF", emoji: "🖤", title: "BLACK", sub: "Tap/Hold" },
+  { id: "blue", row: 0, x: -1.72, z: -0.78, w: 1.48, d: 0.9, h: 0.28, bg: "#2563EB", fg: "#FFFFFF", emoji: "💙", title: "BLUE", sub: "Laugh" },
+  { id: "white", row: 0, x: 0.0, z: -0.78, w: 1.48, d: 0.9, h: 0.28, bg: "#FFFFFF", fg: "#0F172A", emoji: "🤍", title: "WHITE", sub: "Cool" },
+  { id: "black", row: 0, x: 1.72, z: -0.78, w: 1.48, d: 0.9, h: 0.28, bg: "#181C24", fg: "#FFFFFF", emoji: "🖤", title: "BLACK", sub: "Tap/Hold" },
   // Row 2: Modifiers + Panic
-  { id: "shift", row: 1, x: -1.65, z: 0.22, w: 1.62, d: 0.68, h: 0.3, bg: "#FF5C00", fg: "#FFFFFF", emoji: "⚡", title: "SHIFT", sub: "Combo!" },
-  { id: "alt", row: 1, x: 0.12, z: 0.22, w: 1.56, d: 0.68, h: 0.3, bg: "#6D28D9", fg: "#FFFFFF", emoji: "✨", title: "ALT", sub: "Secret" },
-  { id: "reset", row: 1, x: 1.78, z: 0.22, w: 1.32, d: 0.68, h: 0.32, bg: "#EF4444", fg: "#FFFFFF", emoji: "🚨", title: "FIX", sub: "Reset" },
+  { id: "shift", row: 1, x: -1.65, z: 0.2, w: 1.6, d: 0.66, h: 0.25, bg: "#FF5C00", fg: "#FFFFFF", emoji: "⚡", title: "SHIFT", sub: "Combo!" },
+  { id: "alt", row: 1, x: 0.12, z: 0.2, w: 1.54, d: 0.66, h: 0.25, bg: "#6D28D9", fg: "#FFFFFF", emoji: "✨", title: "ALT", sub: "Secret" },
+  { id: "reset", row: 1, x: 1.78, z: 0.2, w: 1.3, d: 0.66, h: 0.27, bg: "#EF4444", fg: "#FFFFFF", emoji: "🚨", title: "FIX", sub: "Reset" },
   // Row 3: Care & Bribe Keys
-  { id: "food", row: 2, x: -1.86, z: 1.08, w: 1.14, d: 0.66, h: 0.28, bg: "#FFF7ED", fg: "#1E293B", emoji: "🍔", title: "FOOD", sub: "Snack" },
-  { id: "drink", row: 2, x: -0.62, z: 1.08, w: 1.14, d: 0.66, h: 0.28, bg: "#F0FDFA", fg: "#1E293B", emoji: "☕", title: "COFFEE", sub: "Sip" },
-  { id: "love", row: 2, x: 0.62, z: 1.08, w: 1.14, d: 0.66, h: 0.28, bg: "#FDF2F8", fg: "#1E293B", emoji: "💖", title: "LOVE", sub: "Hearts" },
-  { id: "gift", row: 2, x: 1.86, z: 1.08, w: 1.14, d: 0.66, h: 0.28, bg: "#FEFCE8", fg: "#1E293B", emoji: "🎁", title: "BRIBE", sub: "Gift" },
+  { id: "food", row: 2, x: -1.86, z: 1.06, w: 1.14, d: 0.64, h: 0.24, bg: "#FFF7ED", fg: "#0F172A", emoji: "🍔", title: "FOOD", sub: "Snack" },
+  { id: "drink", row: 2, x: -0.62, z: 1.06, w: 1.14, d: 0.64, h: 0.24, bg: "#F0FDFA", fg: "#0F172A", emoji: "☕", title: "COFFEE", sub: "Sip" },
+  { id: "love", row: 2, x: 0.62, z: 1.06, w: 1.14, d: 0.64, h: 0.24, bg: "#FDF2F8", fg: "#0F172A", emoji: "💖", title: "LOVE", sub: "Hearts" },
+  { id: "gift", row: 2, x: 1.86, z: 1.06, w: 1.14, d: 0.64, h: 0.24, bg: "#FEFCE8", fg: "#0F172A", emoji: "🎁", title: "BRIBE", sub: "Gift" },
 ];
+
+function createRoundedRectShape(w, h, r) {
+  const shape = new THREE.Shape();
+  const x = -w / 2;
+  const y = -h / 2;
+  shape.moveTo(x + r, y);
+  shape.lineTo(x + w - r, y);
+  shape.quadraticCurveTo(x + w, y, x + w, y + r);
+  shape.lineTo(x + w, y + h - r);
+  shape.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  shape.lineTo(x + r, y + h);
+  shape.quadraticCurveTo(x, y + h, x, y + h - r);
+  shape.lineTo(x, y + r);
+  shape.quadraticCurveTo(x, y, x + r, y);
+  return shape;
+}
+
+function makeRoundedSlabGeo(w, d, h, radius = 0.14, bevel = 0.04) {
+  const shape = createRoundedRectShape(w - bevel * 2, d - bevel * 2, Math.max(0.04, radius - bevel));
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: Math.max(0.04, h - bevel * 2),
+    bevelEnabled: true,
+    bevelThickness: bevel,
+    bevelSize: bevel,
+    bevelSegments: 4,
+    curveSegments: 8,
+  });
+  geo.rotateX(-Math.PI / 2);
+  geo.center();
+  return geo;
+}
 
 function drawKeyCapTexture(spec, subOverride, armed, isComboHighlight, holdPct = 0) {
   const canvas = document.createElement("canvas");
@@ -25,22 +56,39 @@ function drawKeyCapTexture(spec, subOverride, armed, isComboHighlight, holdPct =
   canvas.height = 176;
   const ctx = canvas.getContext("2d");
 
-  // Rounded key face fill
   ctx.fillStyle = spec.bg;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  // Inner subtle highlight border
+  // Glossy soft gradient sheen across top of keycap legend
+  const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  grad.addColorStop(0, "rgba(255,255,255,0.22)");
+  grad.addColorStop(0.5, "rgba(255,255,255,0.0)");
+  grad.addColorStop(1, "rgba(15,23,42,0.07)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Rounded glowing inner accent frame
+  const r = 24;
   ctx.strokeStyle = isComboHighlight
     ? "#FF5C00"
     : armed
-    ? "#FACC15"
+    ? "#FDE047"
     : spec.bg === "#FFFFFF"
-    ? "#CBD5E1"
-    : "rgba(255,255,255,0.28)";
-  ctx.lineWidth = isComboHighlight || armed ? 14 : 8;
-  ctx.strokeRect(7, 7, canvas.width - 14, canvas.height - 14);
+    ? "#E2E8F0"
+    : "rgba(255,255,255,0.24)";
+  ctx.lineWidth = isComboHighlight || armed ? 12 : 6;
+  ctx.beginPath();
+  ctx.roundRect(10, 10, canvas.width - 20, canvas.height - 20, r);
+  ctx.stroke();
 
-  // Hold progress arc for Black key
+  // Status LED dot on modifier & black keys
+  if (spec.id === "shift" || spec.id === "alt" || spec.id === "black") {
+    ctx.beginPath();
+    ctx.arc(canvas.width - 28, 28, 7, 0, Math.PI * 2);
+    ctx.fillStyle = armed ? "#FFFFFF" : spec.id === "black" ? "#EF4444" : "rgba(255,255,255,0.4)";
+    ctx.fill();
+  }
+
   if (spec.id === "black" && holdPct > 0) {
     ctx.strokeStyle = "#EF4444";
     ctx.lineWidth = 12;
@@ -52,18 +100,16 @@ function drawKeyCapTexture(spec, subOverride, armed, isComboHighlight, holdPct =
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
 
-  // Emoji + Title
   ctx.fillStyle = spec.fg;
-  ctx.font = '700 40px "Fredoka", "Nunito", ui-rounded, sans-serif';
-  ctx.fillText(`${spec.emoji} ${spec.title}`, 128, 68);
+  ctx.font = '700 40px "Fredoka", "Plus Jakarta Sans", ui-rounded, sans-serif';
+  ctx.fillText(`${spec.emoji} ${spec.title}`, 128, 66);
 
-  // Subtitle
-  ctx.font = '700 28px "Nunito", ui-rounded, sans-serif';
-  ctx.fillStyle = isComboHighlight ? "#FACC15" : spec.fg;
+  ctx.font = '700 28px "Plus Jakarta Sans", ui-rounded, sans-serif';
+  ctx.fillStyle = isComboHighlight ? "#FDE047" : spec.fg;
   if (spec.bg.startsWith("#F") || spec.bg === "#FFFFFF" || spec.bg === "#FFF7ED") {
     ctx.fillStyle = isComboHighlight ? "#EA580C" : "#475569";
   }
-  ctx.fillText(holdPct > 0 ? "HOLDING..." : subOverride || spec.sub, 128, 124);
+  ctx.fillText(holdPct > 0 ? "HOLDING..." : subOverride || spec.sub, 128, 122);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -78,7 +124,7 @@ function drawThermometerScaleTexture() {
   const ctx = canvas.getContext("2d");
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  ctx.font = '700 32px "Fredoka", "Nunito", ui-rounded, sans-serif';
+  ctx.font = '700 32px "Fredoka", "Plus Jakarta Sans", ui-rounded, sans-serif';
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
 
@@ -92,7 +138,9 @@ function drawThermometerScaleTexture() {
 
   for (const m of marks) {
     ctx.fillStyle = m.color;
-    ctx.fillRect(0, m.y - 3, 28, 6);
+    ctx.beginPath();
+    ctx.roundRect(0, m.y - 3, 28, 6, 3);
+    ctx.fill();
     ctx.fillText(m.val, 38, m.y);
   }
 
@@ -135,7 +183,6 @@ export default function ThreeGameStage({
   const [hoveredKey, setHoveredKey] = useState(null);
   const [webglFallback, setWebglFallback] = useState(false);
 
-  // Keep latest callbacks & reactive state inside refs for Three.js loop
   const stateRef = useRef({
     mood,
     moeExpr,
@@ -182,21 +229,18 @@ export default function ThreeGameStage({
 
   const sceneHooksRef = useRef({
     triggerParticleBurst: null,
-    pressKeyVisual: null,
     updateTextures: null,
   });
 
-  // Trigger 3D particle burst whenever overlayFx / burstText updates
   useEffect(() => {
     if (burstText?.key && sceneHooksRef.current.triggerParticleBurst) {
       sceneHooksRef.current.triggerParticleBurst(overlayFx || "sparkles");
     }
   }, [burstText, overlayFx]);
 
-  // Update 3D keycap labels when modifier / unlocked combos / black hold changes
   useEffect(() => {
     sceneHooksRef.current.updateTextures?.();
-  }, [armedModifier, unlockedCombos, blackHoldProgress, moeExpr, halaExpr, activeOperator]);
+  }, [armedModifier, unlockedCombos, blackHoldProgress, moeExpr, halaExpr, activeOperator, hoveredKey]);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -218,39 +262,36 @@ export default function ThreeGameStage({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-
     const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
     const updateSize = () => {
       const w = container.clientWidth || 360;
       const h = container.clientHeight || 420;
       renderer.setSize(w, h);
       camera.aspect = w / h;
-      // Responsive zoom so all 3D props + full 3D keyboard fit comfortably on narrow mobile & wide desktop
-      const dist = camera.aspect < 0.95 ? 11.5 : camera.aspect < 1.3 ? 9.1 : 8.1;
+      const dist = camera.aspect < 0.95 ? 11.4 : camera.aspect < 1.3 ? 9.0 : 8.05;
       camera.position.set(0, 1.95, dist);
-      camera.lookAt(0, 0.1, 0.2);
+      camera.lookAt(0, 0.12, 0.2);
       camera.updateProjectionMatrix();
     };
     updateSize();
 
-    // Warm sunlit lighting
-    const hemi = new THREE.HemisphereLight(0xffffff, 0xffedd5, 1.35);
+    // Studio lighting
+    const hemi = new THREE.HemisphereLight(0xffffff, 0xe0e7ff, 1.45);
     scene.add(hemi);
 
-    const keyLight = new THREE.DirectionalLight(0xfff7ed, 1.45);
-    keyLight.position.set(4, 8, 6);
+    const keyLight = new THREE.DirectionalLight(0xfffbeb, 1.4);
+    keyLight.position.set(4.5, 8.5, 6.5);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(1024, 1024);
     scene.add(keyLight);
 
-    const rimLight = new THREE.PointLight(0x60a5fa, 0.9, 20);
-    rimLight.position.set(-4, 3, 4);
+    const rimLight = new THREE.PointLight(0x60a5fa, 1.1, 22);
+    rimLight.position.set(-4, 3.5, 4);
     scene.add(rimLight);
 
     const worldGroup = new THREE.Group();
     scene.add(worldGroup);
 
-    // Texture loader cache for crisp portraits
     const texLoader = new THREE.TextureLoader();
     const avatarTexCache = new Map();
     const getAvatarTex = (url) => {
@@ -260,41 +301,38 @@ export default function ThreeGameStage({
       avatarTexCache.set(url, t);
       return t;
     };
-
-    // Preload all avatar textures for instant zero-flicker swaps
     Object.values(MOE_AVATARS).forEach(getAvatarTex);
     Object.values(HALA_AVATARS).forEach(getAvatarTex);
 
     // =========================================
-    // 1. 3D GLASS BULB THERMOMETER (0° to 100°)
+    // 1. POLISHED 3D GLASS BULB THERMOMETER
     // =========================================
     const thermoGroup = new THREE.Group();
     thermoGroup.position.set(-2.35, 1.35, -0.2);
     worldGroup.add(thermoGroup);
 
     const backPlate = new THREE.Mesh(
-      new THREE.BoxGeometry(0.95, 2.55, 0.12),
-      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35 })
+      makeRoundedSlabGeo(0.98, 2.55, 0.12, 0.24, 0.03),
+      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25 })
     );
-    backPlate.position.set(0.18, 0.12, -0.14);
+    backPlate.rotation.x = Math.PI / 2;
+    backPlate.position.set(0.18, 0.14, -0.15);
     backPlate.receiveShadow = true;
     thermoGroup.add(backPlate);
 
-    // Scale markings beside tube
     const scalePlane = new THREE.Mesh(
       new THREE.PlaneGeometry(0.45, 1.85),
       new THREE.MeshBasicMaterial({ map: drawThermometerScaleTexture(), transparent: true })
     );
-    scalePlane.position.set(0.44, 0.25, -0.07);
+    scalePlane.position.set(0.44, 0.25, -0.06);
     thermoGroup.add(scalePlane);
 
-    // Outer clear glass tube & bulb
     const glassMat = new THREE.MeshPhysicalMaterial({
       color: 0xe0f2fe,
       transparent: true,
-      opacity: 0.32,
-      roughness: 0.1,
-      metalness: 0.05,
+      opacity: 0.34,
+      roughness: 0.08,
+      metalness: 0.06,
     });
     const glassTube = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 1.9, 24), glassMat);
     glassTube.position.set(-0.08, 0.24, 0.02);
@@ -306,35 +344,32 @@ export default function ThreeGameStage({
 
     const topCap = new THREE.Mesh(
       new THREE.CylinderGeometry(0.21, 0.21, 0.12, 24),
-      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.3, metalness: 0.6 })
+      new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.25, metalness: 0.7 })
     );
     topCap.position.set(-0.08, 1.22, 0.02);
     thermoGroup.add(topCap);
 
-    // Inner dynamic liquid bulb + rising column
     const liquidMat = new THREE.MeshStandardMaterial({
       color: 0x3b82f6,
       emissive: 0x2563eb,
       emissiveIntensity: 0.45,
-      roughness: 0.2,
+      roughness: 0.18,
     });
     const liquidBulb = new THREE.Mesh(new THREE.SphereGeometry(0.24, 24, 24), liquidMat);
     liquidBulb.position.set(-0.08, -0.76, 0.02);
     thermoGroup.add(liquidBulb);
 
     const liquidColGeo = new THREE.CylinderGeometry(0.12, 0.12, 1.0, 20);
-    // Anchor cylinder from its bottom
     liquidColGeo.translate(0, 0.5, 0);
     const liquidCol = new THREE.Mesh(liquidColGeo, liquidMat);
     liquidCol.position.set(-0.08, -0.64, 0.02);
     thermoGroup.add(liquidCol);
 
-    // Tiny rising bubbles inside thermometer
     const thermoBubbles = [];
     for (let i = 0; i < 4; i++) {
       const b = new THREE.Mesh(
-        new THREE.SphereGeometry(0.035, 10, 10),
-        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75 })
+        new THREE.SphereGeometry(0.034, 10, 10),
+        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.78 })
       );
       b.position.set(-0.08 + (Math.random() - 0.5) * 0.1, -0.6 + i * 0.35, 0.08);
       thermoGroup.add(b);
@@ -349,18 +384,15 @@ export default function ThreeGameStage({
     worldGroup.add(moeGroup);
 
     const moePad = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.96, 1.04, 0.14, 36),
-      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35 })
+      new THREE.CylinderGeometry(0.98, 1.06, 0.12, 40),
+      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3, metalness: 0.1 })
     );
     moePad.position.y = -1.1;
     moePad.receiveShadow = true;
     moeGroup.add(moePad);
 
-    const moeRingMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.22, metalness: 0.15 });
-    const moeCoin = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.95, 0.95, 0.16, 48),
-      moeRingMat
-    );
+    const moeRingMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.2, metalness: 0.22 });
+    const moeCoin = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.16, 48), moeRingMat);
     moeCoin.rotation.x = Math.PI / 2;
     moeCoin.castShadow = true;
     moeGroup.add(moeCoin);
@@ -370,9 +402,8 @@ export default function ThreeGameStage({
     moeFace.position.z = 0.086;
     moeGroup.add(moeFace);
 
-    // 3D Sunglasses for Corporate Ice Age
     const shadesGroup = new THREE.Group();
-    const shadeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.12, metalness: 0.8 });
+    const shadeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.1, metalness: 0.85 });
     const leftLens = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.2, 0.06), shadeMat);
     leftLens.position.set(-0.22, 0.05, 0.13);
     const rightLens = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.2, 0.06), shadeMat);
@@ -383,14 +414,8 @@ export default function ThreeGameStage({
     shadesGroup.visible = false;
     moeGroup.add(shadesGroup);
 
-    // 3D Ice Cubes floating around Moe during Ice Age
     const iceCubes = [];
-    const iceMat = new THREE.MeshPhysicalMaterial({
-      color: 0x93c5fd,
-      transparent: true,
-      opacity: 0.65,
-      roughness: 0.1,
-    });
+    const iceMat = new THREE.MeshPhysicalMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.65, roughness: 0.1 });
     for (let i = 0; i < 4; i++) {
       const cube = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 0.22), iceMat);
       cube.visible = false;
@@ -398,7 +423,6 @@ export default function ThreeGameStage({
       iceCubes.push(cube);
     }
 
-    // 3D Steam puffs for Rage
     const steamPuffs = [];
     const steamMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8 });
     for (let i = 0; i < 4; i++) {
@@ -415,11 +439,8 @@ export default function ThreeGameStage({
     halaGroup.position.set(2.2, 1.42, -0.15);
     worldGroup.add(halaGroup);
 
-    const halaRingMat = new THREE.MeshStandardMaterial({ color: 0xff5c00, roughness: 0.25 });
-    const halaCoin = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.72, 0.72, 0.14, 40),
-      halaRingMat
-    );
+    const halaRingMat = new THREE.MeshStandardMaterial({ color: 0xff5c00, roughness: 0.22, metalness: 0.18 });
+    const halaCoin = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.14, 40), halaRingMat);
     halaCoin.rotation.x = Math.PI / 2;
     halaCoin.castShadow = true;
     halaGroup.add(halaCoin);
@@ -430,65 +451,90 @@ export default function ThreeGameStage({
     halaGroup.add(halaFace);
 
     // =========================================
-    // 4. 3D CLICKABLE MINIATURE KEYBOARD
+    // 4. SCULPTED CUSTOM 3D MECHANICAL KEYBOARD + RGB UNDERGLOW
     // =========================================
     const kbGroup = new THREE.Group();
     kbGroup.position.set(0, -1.05, 0.95);
     kbGroup.rotation.x = 0.52;
     worldGroup.add(kbGroup);
 
+    // Pearl-titanium rounded top deck
     const chassisMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(5.55, 0.36, 3.05),
-      new THREE.MeshStandardMaterial({ color: 0xfffbf2, roughness: 0.42 })
+      makeRoundedSlabGeo(5.65, 3.12, 0.34, 0.28, 0.05),
+      new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.34, metalness: 0.08 })
     );
     chassisMesh.position.set(0, -0.18, 0.14);
     chassisMesh.receiveShadow = true;
     chassisMesh.castShadow = true;
     kbGroup.add(chassisMesh);
 
-    // Colorful bottom bumper rim
-    const bumperMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(5.72, 0.18, 3.22),
-      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 })
+    // RGB Mood Underglow Strip
+    const underglowMat = new THREE.MeshStandardMaterial({
+      color: 0x3b82f6,
+      emissive: 0x3b82f6,
+      emissiveIntensity: 0.95,
+      roughness: 0.2,
+    });
+    const underglowMesh = new THREE.Mesh(
+      makeRoundedSlabGeo(5.76, 3.22, 0.1, 0.3, 0.02),
+      underglowMat
     );
-    bumperMesh.position.set(0, -0.34, 0.14);
+    underglowMesh.position.set(0, -0.34, 0.14);
+    kbGroup.add(underglowMesh);
+
+    // Anodized dark graphite lower base
+    const bumperMesh = new THREE.Mesh(
+      makeRoundedSlabGeo(5.72, 3.18, 0.14, 0.28, 0.03),
+      new THREE.MeshStandardMaterial({ color: 0x1e2430, roughness: 0.4, metalness: 0.25 })
+    );
+    bumperMesh.position.set(0, -0.43, 0.14);
     kbGroup.add(bumperMesh);
 
     const keyMeshes = [];
-    const keyMeshMap = new Map();
+    let currentHoverKey = null;
 
     for (const spec of KEY_LAYOUT) {
-      const capGeo = new THREE.BoxGeometry(spec.w, spec.h, spec.d);
-      const sideColor = new THREE.Color(spec.bg).multiplyScalar(0.84);
-      const sideMat = new THREE.MeshStandardMaterial({ color: sideColor, roughness: 0.35 });
-      const topTex = drawKeyCapTexture(spec, spec.sub, false, false, 0);
-      const topMat = new THREE.MeshStandardMaterial({ map: topTex, roughness: 0.28 });
+      // Recessed cavity socket beneath each keycap
+      const socketMesh = new THREE.Mesh(
+        makeRoundedSlabGeo(spec.w + 0.08, spec.d + 0.08, 0.05, 0.14, 0.01),
+        new THREE.MeshStandardMaterial({ color: 0x1e2430, roughness: 0.6 })
+      );
+      socketMesh.position.set(spec.x, -0.02, spec.z);
+      kbGroup.add(socketMesh);
 
-      const mesh = new THREE.Mesh(capGeo, [
-        sideMat,
-        sideMat,
-        topMat,
-        sideMat,
-        sideMat,
-        sideMat,
-      ]);
+      // Sculpted rounded-corner beveled keycap body
+      const capGeo = makeRoundedSlabGeo(spec.w, spec.d, spec.h, 0.16, 0.038);
+      const bodyColor = new THREE.Color(spec.bg).multiplyScalar(0.88);
+      const bodyMat = new THREE.MeshStandardMaterial({ color: bodyColor, roughness: 0.28, metalness: 0.06 });
+
+      const keyHolder = new THREE.Mesh(capGeo, bodyMat);
       const baseY = spec.h * 0.5 + 0.02;
-      mesh.position.set(spec.x, baseY, spec.z);
-      mesh.castShadow = true;
-      mesh.userData = {
+      keyHolder.position.set(spec.x, baseY, spec.z);
+      keyHolder.castShadow = true;
+
+      // Inset crisp sculpted top legend plate
+      const topTex = drawKeyCapTexture(spec, spec.sub, false, false, 0);
+      const topMat = new THREE.MeshStandardMaterial({ map: topTex, roughness: 0.24 });
+      const legendPlane = new THREE.Mesh(
+        new THREE.PlaneGeometry(spec.w - 0.11, spec.d - 0.11),
+        topMat
+      );
+      legendPlane.rotation.x = -Math.PI / 2;
+      legendPlane.position.y = spec.h * 0.5 + 0.004;
+      keyHolder.add(legendPlane);
+
+      keyHolder.userData = {
         keyId: spec.id,
         spec,
         baseY,
         targetY: baseY,
         topMat,
-        sideMat,
       };
-      kbGroup.add(mesh);
-      keyMeshes.push(mesh);
-      keyMeshMap.set(spec.id, mesh);
+      kbGroup.add(keyHolder);
+      keyMeshes.push(keyHolder);
     }
 
-    // 3D Particle Pool (stars, hearts, confetti)
+    // 3D Particle Pool
     const particles = [];
     const spawnParticles = (kind) => {
       const palette =
@@ -504,11 +550,11 @@ export default function ThreeGameStage({
         const geo =
           kind === "hearts" || kind === "sparkles"
             ? new THREE.OctahedronGeometry(0.11, 0)
-            : new THREE.BoxGeometry(0.14, 0.14, 0.14);
+            : new THREE.BoxGeometry(0.13, 0.13, 0.13);
         const mat = new THREE.MeshStandardMaterial({
           color: palette[i % palette.length],
           emissive: palette[i % palette.length],
-          emissiveIntensity: 0.25,
+          emissiveIntensity: 0.3,
         });
         const p = new THREE.Mesh(geo, mat);
         p.position.set((Math.random() - 0.5) * 1.4, 1.2 + Math.random() * 0.6, 0.3);
@@ -526,7 +572,6 @@ export default function ThreeGameStage({
 
     sceneHooksRef.current.updateTextures = () => {
       const s = stateRef.current;
-      // Update avatar expressions
       const moeUrl = MOE_AVATARS[s.moeExpr] || MOE_AVATARS.happy;
       moeFaceMat.map = getAvatarTex(moeUrl);
       moeFaceMat.needsUpdate = true;
@@ -537,7 +582,6 @@ export default function ThreeGameStage({
       halaFaceMat.map = getAvatarTex(halaUrl);
       halaFaceMat.needsUpdate = true;
 
-      // Update keycap combo preview faces
       for (const mesh of keyMeshes) {
         const { spec, topMat, baseY } = mesh.userData;
         let subOverride = spec.sub;
@@ -549,11 +593,8 @@ export default function ThreeGameStage({
           highlight = true;
           subOverride = (s.unlockedCombos || []).includes(info.id) ? info.label : "??? Secret";
         }
-        if (armed) {
-          mesh.userData.targetY = baseY + 0.08;
-        } else if (mesh.userData.targetY > baseY) {
-          mesh.userData.targetY = baseY;
-        }
+        const hoverBoost = currentHoverKey === spec.id ? 0.035 : 0;
+        mesh.userData.targetY = baseY + (armed ? 0.07 : 0) + hoverBoost;
 
         const holdPct = spec.id === "black" ? s.blackHoldProgress : 0;
         const newTex = drawKeyCapTexture(spec, subOverride, armed, highlight, holdPct);
@@ -588,7 +629,11 @@ export default function ThreeGameStage({
         return;
       }
       const hit = pickKeyAtEvent(e);
-      setHoveredKey(hit ? hit.userData.keyId : null);
+      const nextHover = hit ? hit.userData.keyId : null;
+      if (nextHover !== currentHoverKey) {
+        currentHoverKey = nextHover;
+        setHoveredKey(nextHover);
+      }
       renderer.domElement.style.cursor = hit ? "pointer" : "grab";
     };
 
@@ -602,7 +647,7 @@ export default function ThreeGameStage({
         return;
       }
       const { keyId, baseY } = hit.userData;
-      hit.position.y = baseY - 0.13;
+      hit.position.y = baseY - 0.14;
       hit.userData.targetY = baseY;
 
       if (keyId === "black") {
@@ -648,11 +693,9 @@ export default function ThreeGameStage({
       const t = clock.elapsedTime;
       const s = stateRef.current;
 
-      // Smooth orbit tilt
       worldGroup.rotation.y += (dragOrbit.targetYaw - worldGroup.rotation.y) * 0.12;
       worldGroup.rotation.x += (dragOrbit.targetPitch - worldGroup.rotation.x) * 0.12;
 
-      // Thermometer smooth fill & color shift
       displayMood += (s.mood - displayMood) * 0.14;
       const fillRatio = Math.max(0.05, Math.min(1.0, displayMood / 100));
       liquidCol.scale.y = fillRatio * 1.78;
@@ -662,17 +705,24 @@ export default function ThreeGameStage({
       liquidMat.emissive.lerp(targetColor, 0.12);
       moeRingMat.color.lerp(targetColor, 0.12);
 
-      // Bubbles inside liquid
+      // RGB Keyboard Underglow color sync
+      const underglowHex =
+        s.armedModifier === "shift"
+          ? 0xff5c00
+          : s.armedModifier === "alt"
+          ? 0x7c3aed
+          : moodColorHex(displayMood);
+      const underTarget = new THREE.Color(underglowHex);
+      underglowMat.color.lerp(underTarget, 0.14);
+      underglowMat.emissive.lerp(underTarget, 0.14);
+
       thermoBubbles.forEach((b, idx) => {
         b.position.y += dt * (0.45 + idx * 0.12);
         const topY = -0.64 + fillRatio * 1.72;
-        if (b.position.y > topY) {
-          b.position.y = -0.7;
-        }
+        if (b.position.y > topY) b.position.y = -0.7;
         b.visible = topY > -0.5;
       });
 
-      // Moe animations
       moeGroup.position.x = 0;
       moeGroup.position.y = 1.5 + Math.sin(t * 2.2) * 0.05;
       moeGroup.rotation.z = 0;
@@ -689,7 +739,6 @@ export default function ThreeGameStage({
         moeGroup.rotation.z = Math.sin(t * 1.6) * 0.08;
       }
 
-      // Sunglasses & Ice cubes
       shadesGroup.visible = Boolean(s.iceAge);
       iceCubes.forEach((c, idx) => {
         c.visible = Boolean(s.iceAge);
@@ -701,29 +750,24 @@ export default function ThreeGameStage({
         }
       });
 
-      // Steam puffs in rage
       steamPuffs.forEach((p, idx) => {
         p.visible = s.moeExpr === "rage";
         if (p.visible) {
           const dir = idx % 2 === 0 ? -1 : 1;
-          const phase = ((t * 1.8 + idx * 0.5) % 1);
+          const phase = (t * 1.8 + idx * 0.5) % 1;
           p.position.set(dir * (1.05 + phase * 0.55), 0.1 + phase * 0.6, 0.1);
-          const sc = 0.6 + phase * 0.8;
-          p.scale.setScalar(sc);
+          p.scale.setScalar(0.6 + phase * 0.8);
         }
       });
 
-      // Haloush / Operator bounce when speaking
       const speakingScale = s.activeSpeaker === "operator" ? 1.09 : 1.0;
       halaGroup.scale.lerp(new THREE.Vector3(speakingScale, speakingScale, speakingScale), 0.18);
       halaGroup.position.y = 1.42 + Math.sin(t * 2.5 + 1.2) * 0.05;
 
-      // Keycaps spring physics
       for (const mesh of keyMeshes) {
         mesh.position.y += (mesh.userData.targetY - mesh.position.y) * 0.24;
       }
 
-      // Particles update
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.userData.life -= dt * 0.9;
@@ -763,7 +807,6 @@ export default function ThreeGameStage({
 
   return (
     <div className="three-stage-wrapper">
-      {/* Live Degree & Combo Hint Strip */}
       <div className="stage-hud-overlay">
         <span className="thermo-live-pill">
           🌡️ <strong>{Math.round(mood)}°</strong> / 100°
@@ -778,19 +821,17 @@ export default function ThreeGameStage({
           </span>
         ) : (
           <span className="combo-hint-pill">
-            {hoveredKey ? `Click 3D ${hoveredKey.toUpperCase()} key!` : "Tap the 3D keys or drag to tilt!"}
+            {hoveredKey ? `Click 3D ${hoveredKey.toUpperCase()} key` : "Tap 3D keys or drag to tilt"}
           </span>
         )}
       </div>
 
-      {/* Cartoon Burst Badge */}
       {burstText && (
         <div key={burstText.key} className="stage-burst-pop">
           {burstText.text}
         </div>
       )}
 
-      {/* 3D WebGL Canvas */}
       {!webglFallback ? (
         <div ref={mountRef} className="three-canvas-mount" />
       ) : (
@@ -800,25 +841,41 @@ export default function ThreeGameStage({
         </div>
       )}
 
-      {/* Dual Two-Way Dialogue Bubbles */}
       <div className="dialogue-duo">
         {operatorSpeech && (
           <div className={`bubble bubble--operator ${activeSpeaker === "operator" ? "is-speaking" : ""}`}>
             <img src={halaSrc} alt="" className="bubble-avatar" />
-            <div>
-              <div className="bubble-name">{activeOperator?.name || "Haloush"} says:</div>
+            <div className="bubble-content">
+              <div className="bubble-top">
+                <span className="bubble-name">{activeOperator?.name || "Haloush"} says:</span>
+                {activeSpeaker === "operator" && <VoiceBars />}
+              </div>
               <p>{operatorSpeech}</p>
             </div>
           </div>
         )}
         <div className={`bubble bubble--moe ${activeSpeaker === "moe" ? "is-speaking" : ""}`}>
           <img src={moeSrc} alt="" className="bubble-avatar" />
-          <div>
-            <div className="bubble-name">Moe replies:</div>
+          <div className="bubble-content">
+            <div className="bubble-top">
+              <span className="bubble-name">Moe replies:</span>
+              {activeSpeaker === "moe" && <VoiceBars />}
+            </div>
             <p>{moeSpeech}</p>
           </div>
         </div>
       </div>
     </div>
+  );
+}
+
+function VoiceBars() {
+  return (
+    <span className="voice-bars" aria-hidden="true">
+      <i />
+      <i />
+      <i />
+      <i />
+    </span>
   );
 }

@@ -345,10 +345,10 @@ export default function App() {
 
       soundEngine.playSfx(result.sfx);
       soundEngine.speakExchange({
+        clipId: actionId,
         operatorLine: result.operatorSpeech || "",
         operatorGender,
         moeLine: result.speech,
-        moeMood: actionId === "alt_drink" ? "caffeine" : result.moeExpr,
         onSpeakerChange: setActiveSpeaker,
       });
 
@@ -472,10 +472,10 @@ export default function App() {
 
       soundEngine.playSfx(favor.sfx || "love");
       soundEngine.speakExchange({
+        clipId: `favor_${favor.id}`,
         operatorLine: opLine,
         operatorGender,
         moeLine,
-        moeMood: favor.moeExpr || "happy",
         onSpeakerChange: setActiveSpeaker,
       });
 
@@ -830,12 +830,12 @@ export default function App() {
     setEntered(true);
     const greet = relationship.greeting(activeOperator.name, activeOperator.isHaloush);
     soundEngine.speakExchange({
+      clipId: activeOperator.isHaloush ? "welcome" : "",
       operatorLine: activeOperator.isHaloush
         ? `Ooh, a 3D keyboard! Okay, let's see what happens!`
         : `Hey Moe! Ready to test your buttons!`,
       operatorGender,
       moeLine: greet,
-      moeMood: "happy",
       onSpeakerChange: setActiveSpeaker,
     });
   };
@@ -870,8 +870,19 @@ export default function App() {
     );
   }
 
+  const moodZone = iceAge
+    ? "ice"
+    : mood < 30
+    ? "rage"
+    : mood < 50
+    ? "overthink"
+    : "happy";
+
   return (
-    <div className={`app-shell ${screenShake ? "is-shaking" : ""}`}>
+    <div
+      data-mood-zone={moodZone}
+      className={`app-shell ${screenShake ? "is-shaking" : ""}`}
+    >
       {waitingWorker && (
         <UpdateBanner
           onApplyUpdate={() => waitingWorker.postMessage({ type: "SKIP_WAITING" })}
