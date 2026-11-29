@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generates warm, natural neural human MP3 voiceovers for Moe (casual guy Brian)
+Generates warm, natural neural human MP3 voiceovers for Moe (relaxed conversational Steffan)
 and Haloush (warm expressive Ava), pronouncing Haloush cleanly as "Hallouche".
 """
 
@@ -9,7 +9,7 @@ import os
 import edge_tts
 
 OUT_DIR = "/Users/mohammadelshanti/MoeManual-Haloush-Fun/public/assets/voices"
-MOE_VOICE = "en-US-BrianMultilingualNeural"
+MOE_VOICE = "en-US-SteffanNeural"
 HALA_VOICE = "en-US-AvaMultilingualNeural"
 
 CLIPS = [

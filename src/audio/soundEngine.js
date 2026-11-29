@@ -1,9 +1,10 @@
 /**
- * Studio Audio Engine v2.3.0
- * - Casual Male Voice (Brian) + Female Voice (Ava Multilingual, "Hallouche") neural MP3s
+ * Studio Audio Engine v2.3.2
+ * - Casual Male Voice (Steffan) + Female Voice (Ava Multilingual, "Hallouche") neural MP3s
  * - Warm Arabic / Levantine Cafe Groove (Maqsum Darbuka + Oud + Qanun)
  * - Real Fairuz song preview playback + Fairuz Oud morning interlude fallback
  */
+import { APP_VERSION } from "../config/version";
 
 const ROBOTIC_VOICE_DENYLIST = [
   "albert", "bad news", "bahh", "bells", "boing", "bubbles", "cellos",
@@ -243,7 +244,7 @@ class SoundEngine {
     if (!clean.length) return null;
 
     const femaleHints = ["ava", "samantha", "serena", "karen", "moira", "tessa", "victoria", "female"];
-    const maleHints = ["brian", "andrew", "daniel", "alex", "oliver", "aaron", "arthur", "male"];
+    const maleHints = ["steffan", "liam", "daniel", "alex", "oliver", "aaron", "arthur", "male"];
     const hints = gender === "female" ? femaleHints : maleHints;
     for (const h of hints) {
       const match = clean.find((v) => v.name.toLowerCase().includes(h));
@@ -297,7 +298,7 @@ class SoundEngine {
       onSpeakerChange?.("operator");
       let playedMp3 = false;
       if (clipId && operatorGender === "female") {
-        playedMp3 = await this.playAudioClip(`/assets/voices/op_${clipId}.mp3`, token);
+        playedMp3 = await this.playAudioClip(`/assets/voices/op_${clipId}.mp3?v=${APP_VERSION}`, token);
       }
       if (!playedMp3 && token === this.speechToken) {
         const spokenOp = operatorLine.replace(/Haloush/gi, "Hallouche");
@@ -311,7 +312,7 @@ class SoundEngine {
       onSpeakerChange?.("moe");
       let playedMp3 = false;
       if (clipId) {
-        playedMp3 = await this.playAudioClip(`/assets/voices/moe_${clipId}.mp3`, token);
+        playedMp3 = await this.playAudioClip(`/assets/voices/moe_${clipId}.mp3?v=${APP_VERSION}`, token);
       }
       if (!playedMp3 && token === this.speechToken) {
         const spokenMoe = moeLine.replace(/Haloush/gi, "Hallouche");
