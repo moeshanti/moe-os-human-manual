@@ -12,11 +12,11 @@ const KEY_LAYOUT = [
   { id: "shift", row: 1, x: -1.65, z: 0.18, w: 1.6, d: 0.72, h: 0.36, bg: "#FF5C00", side: "#C2410C", fg: "#FFFFFF", emoji: "⚡", title: "SHIFT", sub: "Combo!" },
   { id: "alt", row: 1, x: 0.12, z: 0.18, w: 1.54, d: 0.72, h: 0.36, bg: "#7C3AED", side: "#5B21B6", fg: "#FFFFFF", emoji: "✨", title: "ALT", sub: "Secret" },
   { id: "reset", row: 1, x: 1.78, z: 0.18, w: 1.3, d: 0.72, h: 0.38, bg: "#EF4444", side: "#B91C1C", fg: "#FFFFFF", emoji: "🚨", title: "FIX", sub: "Reset" },
-  // Row 3: Flowers, Song, Joke & Bribe Keys
-  { id: "food", row: 2, x: -1.86, z: 1.08, w: 1.14, d: 0.72, h: 0.34, bg: "#FFF1F2", side: "#FDA4AF", fg: "#0F172A", emoji: "🌸", title: "FLOWERS", sub: "Bloom" },
+  // Row 3: Flowers, Song, Joke & Gift Keys
+  { id: "food", row: 2, x: -1.86, z: 1.08, w: 1.14, d: 0.72, h: 0.34, bg: "#FFF1F2", side: "#FDA4AF", fg: "#0F172A", emoji: "🌸", title: "FLOWERS", sub: "Accept" },
   { id: "drink", row: 2, x: -0.62, z: 1.08, w: 1.14, d: 0.72, h: 0.34, bg: "#ECFDF5", side: "#6EE7B7", fg: "#0F172A", emoji: "🎵", title: "SONG", sub: "Share" },
   { id: "love", row: 2, x: 0.62, z: 1.08, w: 1.14, d: 0.72, h: 0.34, bg: "#FEFCE8", side: "#FDE047", fg: "#0F172A", emoji: "😂", title: "JOKE", sub: "Laugh" },
-  { id: "gift", row: 2, x: 1.86, z: 1.08, w: 1.14, d: 0.72, h: 0.34, bg: "#FDF2F8", side: "#F9A8D4", fg: "#0F172A", emoji: "🎁", title: "BRIBE", sub: "Treat" },
+  { id: "gift", row: 2, x: 1.86, z: 1.08, w: 1.14, d: 0.72, h: 0.34, bg: "#FDF2F8", side: "#F9A8D4", fg: "#0F172A", emoji: "🎁", title: "GIFT", sub: "Accept" },
 ];
 
 function createRoundedRectShape(w, h, r) {
@@ -183,6 +183,8 @@ export default function ThreeGameStage({
   activeFairuzSong,
   onCloseFairuzSong,
   onOpenFairuzJukebox,
+  activeSticker,
+  onCloseSticker,
   onTriggerKey,
   onToggleModifier,
   onReset,
@@ -937,6 +939,33 @@ export default function ThreeGameStage({
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {activeSticker && (
+        <div className="wa-sticker-popup" role="region" aria-label="Funny WhatsApp Sticker">
+          <img
+            src={halaSrc}
+            alt="Sticker badge"
+            className="wa-sticker-avatar"
+            width={56}
+            height={56}
+          />
+          <div className="wa-sticker-body">
+            <div className="wa-sticker-meta">
+              <span>WhatsApp • Funny Sticker 🤣</span>
+              <span className="wa-ticks" aria-hidden="true">✓✓</span>
+            </div>
+            <strong className="wa-sticker-text">{activeSticker.caption}</strong>
+          </div>
+          <button
+            type="button"
+            className="fairuz-close-btn"
+            onClick={() => onCloseSticker?.()}
+            aria-label="Close WhatsApp sticker"
+          >
+            ✕
+          </button>
         </div>
       )}
 

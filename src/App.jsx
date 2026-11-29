@@ -34,6 +34,13 @@ import {
 
 const HOLD_DURATION_MS = 1600;
 
+const WA_STICKERS = [
+  { id: 1, caption: "WHO PUSHED THAT BUTTON?! 😂" },
+  { id: 2, caption: "OFFICIAL PEACE TREATY 🕊️😂" },
+  { id: 3, caption: "ZERO WRONG BUTTONS TODAY ✅" },
+  { id: 4, caption: "DRAMA CANCELLED BY STICKER 🤣" },
+];
+
 export default function App() {
   const [entered, setEntered] = useState(false);
   const [showTour, setShowTour] = useState(() => !hasSeenMicroTour());
@@ -83,6 +90,9 @@ export default function App() {
   const [activeFairuzSong, setActiveFairuzSong] = useState(null);
   const [pendingFairuzFavor, setPendingFairuzFavor] = useState(null);
   const fairuzIndexRef = useRef(0);
+  const [activeSticker, setActiveSticker] = useState(null);
+  const stickerIndexRef = useRef(0);
+  const stickerTimerRef = useRef(null);
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
 
@@ -540,6 +550,16 @@ export default function App() {
         key: Date.now(),
       });
       setOverlayFx(favor.overlay || "hearts");
+
+      if (favor.id === "whatsapp_sticker") {
+        const sticker = WA_STICKERS[stickerIndexRef.current % WA_STICKERS.length];
+        stickerIndexRef.current += 1;
+        setActiveSticker(sticker);
+        if (stickerTimerRef.current) window.clearTimeout(stickerTimerRef.current);
+        stickerTimerRef.current = window.setTimeout(() => {
+          setActiveSticker((curr) => (curr?.id === sticker.id ? null : curr));
+        }, 6500);
+      }
 
       if (selectedSong) {
         soundEngine.stopSpeech();
@@ -1170,6 +1190,8 @@ export default function App() {
                   setPendingFairuzFavor(null);
                   setFairuzJukeboxOpen(true);
                 }}
+                activeSticker={activeSticker}
+                onCloseSticker={() => setActiveSticker(null)}
                 onTriggerKey={handleTriggerKey}
                 onToggleModifier={handleToggleModifier}
                 onReset={handleResetPinhole}

@@ -164,7 +164,7 @@ export const LEVELS = [
     duration: 60,
     difficulty: "BOSS",
     briefing:
-      "Q4 Audits, double-crises, and Corporate Ice Age strikes! Use SHIFT + BRIBE to defrost Ice Age, keep Flowers & Vibes up, hit 85%+ peak mood once, and finish at 75%+ to win your Best Friend License!",
+      "Q4 Audits, double-crises, and Corporate Ice Age strikes! Use SHIFT + GIFT to defrost Ice Age, keep Flowers & Vibes up, hit 85%+ peak mood once, and finish at 75%+ to win your Best Friend License!",
     initialState: {
       mood: 46,
       patience: 48,

@@ -41,11 +41,11 @@ export const MANUAL_ROWS = [
       { id: "flowers", emoji: "🌸", label: "FLOWERS" },
       { id: "song", emoji: "🎵", label: "SONG" },
       { id: "joke", emoji: "😂", label: "JOKE" },
-      { id: "bribe", emoji: "🎁", label: "BRIBE" },
+      { id: "bribe", emoji: "🎁", label: "GIFT" },
     ],
     nickname: "Friendship Rescue Row",
-    whatHappens: "Fresh flowers, Fairuz morning classics, cheesy jokes, and thoughtful treats.",
-    tip: "Tap SONG anytime to spin up a real Fairuz preview with blooming flowers!",
+    whatHappens: "Accepting fresh flowers or surprise gifts from Moe, playing Fairuz, or cracking a joke.",
+    tip: "Tap SONG anytime to spin up Fairuz with blooming flowers, or accept a bouquet from Moe!",
   },
 ];
 
@@ -71,17 +71,17 @@ export const TROUBLESHOOTING = [
       { id: "flowers", emoji: "🌸", label: "FLOWERS" },
       { id: "song", emoji: "🎵", label: "SONG" },
     ],
-    fixText: "Send FLOWERS immediately and play a Fairuz song to melt the steam away.",
+    fixText: "Accept FLOWERS from Moe and play a Fairuz song to melt the steam away.",
   },
   {
     symptom: "Grumpy vibe at full volume",
     buttons: [{ id: "flowers", emoji: "🌸", label: "FLOWERS" }],
-    cause: "Fresh flowers and Fairuz clear out 80% of bad moods in seconds.",
+    cause: "Fresh flowers from Moe and Fairuz clear out 80% of bad moods in seconds.",
     fixButtons: [
       { id: "shift", emoji: "⚡", label: "SHIFT" },
       { id: "flowers", emoji: "🌸", label: "FLOWERS" },
     ],
-    fixText: "Send a Giant Garden Bouquet or ALT + FLOWERS (Midnight Jasmine Delivery).",
+    fixText: "Accept a Giant Bouquet or ALT + FLOWERS (Midnight Jasmine from Moe).",
   },
 ];
 

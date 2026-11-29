@@ -49,15 +49,15 @@ CLIPS = [
     ("op_alt_black", HALA_VOICE, "+5%", "Hey! Don't leave me on read!"),
     ("moe_alt_black", MOE_VOICE, "-1%", "Seen at seven oh four. Typing... and stopped typing. Think about what you did!"),
 
-    # Flowers, Music, Jokes & Bribe
-    ("op_food", HALA_VOICE, "+4%", "Sending fresh flowers to brighten your day!"),
-    ("moe_food", MOE_VOICE, "+2%", "Oh nice! Fresh flowers and good vibes instantly reset the whole room."),
+    # Flowers, Music, Jokes & Gifts (Moe sends -> Hallouche accepts)
+    ("op_food", HALA_VOICE, "+4%", "Ooh, accepting fresh flowers from you, Moe! You actually have great taste!"),
+    ("moe_food", MOE_VOICE, "+2%", "Bringing you fresh flowers, Hallouche! Seeing you smile instantly puts me in the best mood!"),
 
-    ("op_shift_food", HALA_VOICE, "+5%", "Sending a giant luxury bouquet of fresh flowers!"),
-    ("moe_shift_food", MOE_VOICE, "+4%", "A whole garden bouquet?! Okay, that seriously just made my whole week!"),
+    ("op_shift_food", HALA_VOICE, "+5%", "Wait—a giant bouquet just for me?! Accepting immediately!"),
+    ("moe_shift_food", MOE_VOICE, "+4%", "A whole garden bouquet delivered straight to you, Hallouche! Zero wrong buttons today!"),
 
-    ("op_alt_food", HALA_VOICE, "+5%", "Midnight jasmine and wildflower surprise coming right up!"),
-    ("moe_alt_food", MOE_VOICE, "+4%", "Midnight jasmine and wildflowers?! All button crimes are officially forgiven!"),
+    ("op_alt_food", HALA_VOICE, "+5%", "Midnight jasmine and wildflowers from Moe?! Best surprise ever!"),
+    ("moe_alt_food", MOE_VOICE, "+4%", "Picked out midnight jasmine just for you! All button crimes officially forgiven!"),
 
     ("op_drink", HALA_VOICE, "+4%", "Sharing a classic Fairuz track with you!"),
     ("moe_drink", MOE_VOICE, "+2%", "Ooh, Fairuz! Hallouche, you always know the exact song to light up the whole room!"),
@@ -77,11 +77,11 @@ CLIPS = [
     ("op_shift_love", HALA_VOICE, "+4%", "Bringing up that legendary university inside joke!"),
     ("moe_shift_love", MOE_VOICE, "+3%", "No way—we agreed never to mention that uni story in public! Haha, mood completely restored!"),
 
-    ("op_gift", HALA_VOICE, "+4%", "Here's a little surprise treat for you!"),
-    ("moe_gift", MOE_VOICE, "+3%", "A surprise treat?! Shameless bribery works every single time!"),
+    ("op_gift", HALA_VOICE, "+4%", "Ooh, a surprise gift from Moe?! Don't mind if I accept!"),
+    ("moe_gift", MOE_VOICE, "+3%", "Surprise gift delivered straight to you! Always happy to spoil my favorite friend!"),
 
-    ("op_shift_gift", HALA_VOICE, "+5%", "Deploying the VIP Luxury Surprise!"),
-    ("moe_shift_gift", MOE_VOICE, "+4%", "Boom! VIP Luxury Bribe accepted! Everything is golden!"),
+    ("op_shift_gift", HALA_VOICE, "+5%", "Accepting the VIP Luxury Gift from Moe—okay, you win!"),
+    ("moe_shift_gift", MOE_VOICE, "+4%", "VIP Luxury Gift accepted! Gold confetti and pure good vibes!"),
 
     # Secrets & Panic Reset
     ("op_shift_alt", HALA_VOICE, "+5%", "Wait—what happens if I press Shift AND Alt together?!"),
@@ -100,8 +100,8 @@ CLIPS = [
     ("op_favor_uni_nostalgia", HALA_VOICE, "+3%", "Come on Moe, we survived university together! You literally cannot stay mad at Hallouche!"),
     ("moe_favor_uni_nostalgia", MOE_VOICE, "+2%", "Okay fine, pulling the university card is an unfair cheat code. I'm smiling!"),
 
-    ("op_favor_you_pick_lunch", HALA_VOICE, "+4%", "Today YOU pick lunch, and I promise I won't say 'I don't mind' even once!"),
-    ("moe_favor_you_pick_lunch", MOE_VOICE, "+4%", "Wait—for real?! Zero menu scrolling for forty minutes?! Let's go!"),
+    ("op_favor_whatsapp_sticker", HALA_VOICE, "+4%", "Sending you my funniest WhatsApp sticker right now—check your chat!"),
+    ("moe_favor_whatsapp_sticker", MOE_VOICE, "+4%", "Ha ha ha! Okay Hallouche, how do you always have the funniest WhatsApp stickers in the world?! Mood saved!"),
 
     ("op_favor_bestie_immunity", HALA_VOICE, "+5%", "Cashing in my official Uni Bestie Immunity Pass! All wrong buttons officially deleted!"),
     ("moe_favor_bestie_immunity", MOE_VOICE, "+4%", "Alright, immunity pass accepted! Even after pushing Black, I can't stop laughing!"),

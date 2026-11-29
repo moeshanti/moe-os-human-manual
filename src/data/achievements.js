@@ -15,7 +15,7 @@ export const ACHIEVEMENTS = [
     id: "corporate_defroster",
     icon: "🧊",
     title: "Corporate Defroster",
-    desc: "Trigger Corporate Ice Age and thaw it with SHIFT + BRIBE.",
+    desc: "Trigger Corporate Ice Age and thaw it with SHIFT + GIFT.",
   },
   {
     id: "peak_charm",

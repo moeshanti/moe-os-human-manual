@@ -56,7 +56,7 @@ export default function MoodTelemetry({
           emoji="🌸"
           label="Flowers"
           value={h}
-          lowHint="Send Flowers!"
+          lowHint="Accept Flowers!"
           color="#EC4899"
         />
         <NeedBar
