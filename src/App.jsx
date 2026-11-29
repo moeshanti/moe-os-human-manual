@@ -35,10 +35,19 @@ import {
 const HOLD_DURATION_MS = 1600;
 
 const WA_STICKERS = [
-  { id: "laugh", image: "/assets/stickers/baby-laugh.png", caption: "WHO PUSHED THAT BUTTON?! 😂👶" },
-  { id: "sideeye", image: "/assets/stickers/baby-sideeye.png", caption: "WAIT... DID I PUSH BLACK?! 👀👶" },
-  { id: "dance", image: "/assets/stickers/baby-dance.png", caption: "DRAMA CANCELLED — DANCE BREAK! 🕺👶" },
-  { id: "wonder", image: "/assets/stickers/baby-wonder.png", caption: "FAIRUZ FIXED EVERYTHING?! 🤯👶" },
+  { id: "laugh", image: "/assets/stickers/baby-laugh.png", alt: "Baby laughing hysterically sticker" },
+  { id: "sideeye", image: "/assets/stickers/baby-sideeye.png", alt: "Baby giving cheeky side-eye sticker" },
+  { id: "dance", image: "/assets/stickers/baby-dance.png", alt: "Baby dancing with sunglasses sticker" },
+  { id: "wonder", image: "/assets/stickers/baby-wonder.png", alt: "Baby looking amazed in wonder sticker" },
+  { id: "wink", image: "/assets/stickers/baby-wink.png", alt: "Cheeky baby winking and thumbs up sticker" },
+  { id: "giggle", image: "/assets/stickers/baby-giggle.png", alt: "Mischievous baby giggling behind hands sticker" },
+];
+
+const STICKER_SLOTS = [
+  { leftPct: 4, topPct: 54, delayMs: 0, rotateDeg: -10, driftX: 16 },
+  { leftPct: 14, topPct: 24, delayMs: 180, rotateDeg: 8, driftX: -14 },
+  { leftPct: 74, topPct: 26, delayMs: 340, rotateDeg: -7, driftX: 14 },
+  { leftPct: 83, topPct: 56, delayMs: 520, rotateDeg: 11, driftX: -16 },
 ];
 
 export default function App() {
@@ -90,7 +99,7 @@ export default function App() {
   const [activeFairuzSong, setActiveFairuzSong] = useState(null);
   const [pendingFairuzFavor, setPendingFairuzFavor] = useState(null);
   const fairuzIndexRef = useRef(0);
-  const [activeSticker, setActiveSticker] = useState(null);
+  const [floatingStickers, setFloatingStickers] = useState([]);
   const stickerIndexRef = useRef(0);
   const stickerTimerRef = useRef(null);
   const [toast, setToast] = useState(null);
@@ -512,13 +521,23 @@ export default function App() {
   );
 
   const showNextBabySticker = useCallback(() => {
-    const sticker = WA_STICKERS[stickerIndexRef.current % WA_STICKERS.length];
-    stickerIndexRef.current += 1;
-    setActiveSticker(sticker);
+    const startIdx = stickerIndexRef.current;
+    stickerIndexRef.current = (startIdx + 2) % WA_STICKERS.length;
+    const waveId = Date.now();
+    const wave = STICKER_SLOTS.map((slot, i) => {
+      const base = WA_STICKERS[(startIdx + i) % WA_STICKERS.length];
+      return {
+        ...base,
+        ...slot,
+        waveId,
+        uid: `${waveId}-${base.id}-${i}`,
+      };
+    });
+    setFloatingStickers(wave);
     if (stickerTimerRef.current) window.clearTimeout(stickerTimerRef.current);
     stickerTimerRef.current = window.setTimeout(() => {
-      setActiveSticker((curr) => (curr?.id === sticker.id ? null : curr));
-    }, 6500);
+      setFloatingStickers((curr) => (curr[0]?.waveId === waveId ? [] : curr));
+    }, 5800);
   }, []);
 
   const applyFavorEffects = useCallback(
@@ -1195,9 +1214,7 @@ export default function App() {
                   setPendingFairuzFavor(null);
                   setFairuzJukeboxOpen(true);
                 }}
-                activeSticker={activeSticker}
-                onNextSticker={showNextBabySticker}
-                onCloseSticker={() => setActiveSticker(null)}
+                floatingStickers={floatingStickers}
                 onTriggerKey={handleTriggerKey}
                 onToggleModifier={handleToggleModifier}
                 onReset={handleResetPinhole}

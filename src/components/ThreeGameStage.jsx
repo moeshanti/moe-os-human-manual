@@ -183,9 +183,7 @@ export default function ThreeGameStage({
   activeFairuzSong,
   onCloseFairuzSong,
   onOpenFairuzJukebox,
-  activeSticker,
-  onNextSticker,
-  onCloseSticker,
+  floatingStickers,
   onTriggerKey,
   onToggleModifier,
   onReset,
@@ -943,39 +941,23 @@ export default function ThreeGameStage({
         </div>
       )}
 
-      {activeSticker && (
-        <div className="wa-sticker-popup" role="region" aria-label="Funny Baby WhatsApp Sticker">
-          <img
-            src={activeSticker.image}
-            alt="Funny baby WhatsApp sticker"
-            className="wa-sticker-avatar"
-            width={74}
-            height={74}
-          />
-          <div className="wa-sticker-body">
-            <div className="wa-sticker-meta">
-              <span>WhatsApp • Baby Sticker 👶🤣</span>
-              <span className="wa-ticks" aria-hidden="true">✓✓</span>
+      {floatingStickers?.length > 0 && (
+        <div className="wa-floating-stickers" aria-hidden="true">
+          {floatingStickers.map((st) => (
+            <div
+              key={st.uid}
+              className="wa-float-card"
+              style={{
+                "--left": `${st.leftPct}%`,
+                "--top": `${st.topPct}%`,
+                "--delay": `${st.delayMs}ms`,
+                "--rot": `${st.rotateDeg}deg`,
+                "--drift-x": `${st.driftX}px`,
+              }}
+            >
+              <img src={st.image} alt={st.alt} className="wa-float-img" />
             </div>
-            <strong className="wa-sticker-text">{activeSticker.caption}</strong>
-            <div className="fairuz-popup-actions">
-              <button
-                type="button"
-                className="wa-next-btn"
-                onClick={() => onNextSticker?.()}
-              >
-                Another 👶
-              </button>
-            </div>
-          </div>
-          <button
-            type="button"
-            className="fairuz-close-btn"
-            onClick={() => onCloseSticker?.()}
-            aria-label="Close WhatsApp sticker"
-          >
-            ✕
-          </button>
+          ))}
         </div>
       )}
 
