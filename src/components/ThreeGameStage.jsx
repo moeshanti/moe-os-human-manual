@@ -17,6 +17,8 @@ const KEY_LAYOUT = [
   { id: "drink", row: 2, x: -0.62, z: 1.08, w: 1.14, d: 0.72, h: 0.34, bg: "#ECFDF5", side: "#6EE7B7", fg: "#0F172A", emoji: "🎵", title: "SONG", sub: "Share" },
   { id: "love", row: 2, x: 0.62, z: 1.08, w: 1.14, d: 0.72, h: 0.34, bg: "#FEFCE8", side: "#FDE047", fg: "#0F172A", emoji: "😂", title: "JOKE", sub: "Laugh" },
   { id: "gift", row: 2, x: 1.86, z: 1.08, w: 1.14, d: 0.72, h: 0.34, bg: "#FDF2F8", side: "#F9A8D4", fg: "#0F172A", emoji: "🎁", title: "GIFT", sub: "Accept" },
+  // Row 4: Mechanical Spacebar Bribe Key
+  { id: "bribe", row: 3, x: 0.0, z: 1.92, w: 3.36, d: 0.66, h: 0.34, bg: "#FEF3C7", side: "#F59E0B", fg: "#0F172A", emoji: "💰", title: "BRIBE", sub: "Buy Forgiveness!", wide: true },
 ];
 
 function createRoundedRectShape(w, h, r) {
@@ -52,8 +54,10 @@ function makeRoundedSlabGeo(w, d, h, radius = 0.15, bevel = 0.04) {
 
 function drawKeyCapTexture(spec, subOverride, armed, isComboHighlight, holdPct = 0) {
   const canvas = document.createElement("canvas");
-  canvas.width = 288;
-  canvas.height = 196;
+  canvas.width = spec.wide ? 560 : 288;
+  canvas.height = spec.wide ? 168 : 196;
+  const cx = canvas.width / 2;
+  const maxTextW = canvas.width - 36;
   const ctx = canvas.getContext("2d");
 
   ctx.fillStyle = spec.bg;
@@ -100,12 +104,12 @@ function drawKeyCapTexture(spec, subOverride, armed, isComboHighlight, holdPct =
 
   // Bold high-contrast emoji + key title
   ctx.fillStyle = spec.fg;
-  const titleFontSize = spec.title.length >= 7 ? 35 : 44;
+  const titleFontSize = spec.wide ? 42 : spec.title.length >= 7 ? 35 : 44;
   ctx.font = `700 ${titleFontSize}px "Fredoka", "Plus Jakarta Sans", ui-rounded, sans-serif`;
-  ctx.fillText(`${spec.emoji} ${spec.title}`, 144, 72, 252);
+  ctx.fillText(`${spec.emoji} ${spec.title}`, cx, spec.wide ? 62 : 72, maxTextW);
 
-  // Crystal-clear large subtitle so every key ("Reset", "Bloom", "Share", "Laugh", "Treat") is legible immediately
-  ctx.font = '800 32px "Plus Jakarta Sans", ui-rounded, sans-serif';
+  // Crystal-clear large subtitle so every key ("Reset", "Accept", "Share", "Laugh", "Buy Forgiveness!") is legible immediately
+  ctx.font = `800 ${spec.wide ? 28 : 32}px "Plus Jakarta Sans", ui-rounded, sans-serif`;
   ctx.fillStyle = isComboHighlight ? "#FDE047" : spec.fg;
   if (
     spec.fg === "#0F172A" ||
@@ -116,7 +120,7 @@ function drawKeyCapTexture(spec, subOverride, armed, isComboHighlight, holdPct =
   ) {
     ctx.fillStyle = isComboHighlight ? "#EA580C" : "#334155";
   }
-  ctx.fillText(holdPct > 0 ? "HOLDING..." : subOverride || spec.sub, 144, 136);
+  ctx.fillText(holdPct > 0 ? "HOLDING..." : subOverride || spec.sub, cx, spec.wide ? 122 : 136, maxTextW);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -136,11 +140,11 @@ function drawThermometerScaleTexture() {
   ctx.textBaseline = "middle";
 
   const marks = [
-    { val: "100°", y: 42, color: "#16A34A" },
-    { val: "75°", y: 146, color: "#0D9488" },
-    { val: "50°", y: 256, color: "#2563EB" },
-    { val: "25°", y: 366, color: "#EA580C" },
-    { val: "0°", y: 470, color: "#DC2626" },
+    { val: "100%", y: 42, color: "#16A34A" },
+    { val: "75%", y: 146, color: "#0D9488" },
+    { val: "50%", y: 256, color: "#2563EB" },
+    { val: "25%", y: 366, color: "#EA580C" },
+    { val: "0%", y: 470, color: "#DC2626" },
   ];
 
   for (const m of marks) {
@@ -279,13 +283,13 @@ export default function ThreeGameStage({
       const h = container.clientHeight || 420;
       renderer.setSize(w, h);
       camera.aspect = w / h;
-      // Elevated 3/4 isometric showcase camera so 3D keycap depth + all subtitles are immediately visible!
+      // Elevated 3/4 isometric showcase camera so all 4 keyboard rows + Spacebar + subtitles are immediately visible!
       const isNarrow = camera.aspect < 0.95;
-      const distZ = isNarrow ? 10.2 : camera.aspect < 1.3 ? 8.1 : 7.25;
+      const distZ = isNarrow ? 11.4 : camera.aspect < 1.3 ? 9.0 : 8.2;
       const camX = isNarrow ? -0.65 : -1.15;
-      const camY = isNarrow ? 4.35 : 3.95;
+      const camY = isNarrow ? 4.45 : 4.05;
       camera.position.set(camX, camY, distZ);
-      camera.lookAt(0, 0.02, 0.3);
+      camera.lookAt(0, -0.18, 0.48);
       camera.updateProjectionMatrix();
     };
     updateSize();
@@ -313,19 +317,19 @@ export default function ThreeGameStage({
 
     // Sleek 3D Circular Glowing Stage Plinth
     const stageDisk = new THREE.Mesh(
-      new THREE.CylinderGeometry(3.85, 4.15, 0.22, 64),
+      new THREE.CylinderGeometry(4.35, 4.65, 0.22, 64),
       new THREE.MeshStandardMaterial({ color: 0x1a2138, roughness: 0.35, metalness: 0.3 })
     );
-    stageDisk.position.set(0, -1.85, 0.35);
+    stageDisk.position.set(0, -2.68, 0.55);
     stageDisk.receiveShadow = true;
     worldGroup.add(stageDisk);
 
     const stageHalo = new THREE.Mesh(
-      new THREE.TorusGeometry(3.92, 0.045, 16, 80),
+      new THREE.TorusGeometry(4.42, 0.045, 16, 80),
       new THREE.MeshBasicMaterial({ color: 0x3b82f6 })
     );
     stageHalo.rotation.x = Math.PI / 2;
-    stageHalo.position.set(0, -1.73, 0.35);
+    stageHalo.position.set(0, -2.56, 0.55);
     worldGroup.add(stageHalo);
 
     const texLoader = new THREE.TextureLoader();
@@ -492,17 +496,17 @@ export default function ThreeGameStage({
     // 4. TILTED CHUNKY 3D MECHANICAL KEYBOARD
     // =========================================
     const kbGroup = new THREE.Group();
-    kbGroup.position.set(0, -0.82, 1.05);
+    kbGroup.position.set(0, -0.78, 0.65);
     // Steeper tilt toward camera + 3/4 view so every key sidewall AND subtitle is razor-sharp!
-    kbGroup.rotation.x = 0.68;
+    kbGroup.rotation.x = 0.58;
     worldGroup.add(kbGroup);
 
     // Pearl-titanium rounded top deck
     const chassisMesh = new THREE.Mesh(
-      makeRoundedSlabGeo(5.68, 3.2, 0.36, 0.28, 0.05),
+      makeRoundedSlabGeo(5.68, 4.02, 0.36, 0.28, 0.05),
       new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.32, metalness: 0.1 })
     );
-    chassisMesh.position.set(0, -0.2, 0.13);
+    chassisMesh.position.set(0, -0.2, 0.54);
     chassisMesh.receiveShadow = true;
     chassisMesh.castShadow = true;
     kbGroup.add(chassisMesh);
@@ -515,17 +519,17 @@ export default function ThreeGameStage({
       roughness: 0.2,
     });
     const underglowMesh = new THREE.Mesh(
-      makeRoundedSlabGeo(5.78, 3.3, 0.11, 0.3, 0.02),
+      makeRoundedSlabGeo(5.78, 4.12, 0.11, 0.3, 0.02),
       underglowMat
     );
-    underglowMesh.position.set(0, -0.38, 0.13);
+    underglowMesh.position.set(0, -0.38, 0.54);
     kbGroup.add(underglowMesh);
 
     const bumperMesh = new THREE.Mesh(
-      makeRoundedSlabGeo(5.74, 3.26, 0.16, 0.28, 0.03),
+      makeRoundedSlabGeo(5.74, 4.08, 0.16, 0.28, 0.03),
       new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.4, metalness: 0.3 })
     );
-    bumperMesh.position.set(0, -0.49, 0.13);
+    bumperMesh.position.set(0, -0.49, 0.54);
     kbGroup.add(bumperMesh);
 
     const keyMeshes = [];
@@ -853,7 +857,7 @@ export default function ThreeGameStage({
     <div className="three-stage-wrapper">
       <div className="stage-hud-overlay">
         <span className="thermo-live-pill">
-          🌡️ <strong>{Math.round(mood)}°</strong> / 100°
+          🌡️ <strong>{Math.round(mood)}%</strong> / 100%
         </span>
         {armedModifier === "shift" ? (
           <span className="combo-armed-pill is-shift">

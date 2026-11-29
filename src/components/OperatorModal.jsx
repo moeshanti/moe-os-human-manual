@@ -1,4 +1,5 @@
 import React, { useRef, useState } from "react";
+import { DISCOVERABLE_COMBOS } from "../data/combos";
 import { GUEST_AVATARS, RELATIONSHIPS } from "../data/relationships";
 import { useDialogLightDismiss } from "../utils/dialogHelper";
 import SpriteAvatar from "./SpriteAvatar";
@@ -104,7 +105,7 @@ export default function OperatorModal({
                     {active && <span className="active-chip">ACTIVE</span>}
                   </div>
                   <div className="operator-row-sub">
-                    {rel.label} • Combos {(op.unlockedCombos || []).length}/18 • Best{" "}
+                    {rel.label} • Combos {(op.unlockedCombos || []).length}/{DISCOVERABLE_COMBOS.length} • Best{" "}
                     {op.highScore || 0} pts
                   </div>
                 </div>

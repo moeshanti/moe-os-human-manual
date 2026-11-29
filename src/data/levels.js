@@ -7,7 +7,7 @@ export const LEVELS = [
     duration: 45,
     difficulty: "EASY",
     briefing:
-      "Uh oh—someone hit Orange SHIFT + WHITE and Moe needs a good song! Share a SONG (or Fairuz with SHIFT + SONG), boost his spirits with BLUE or JOKE, and hit 90°!",
+      "Uh oh—someone hit Orange SHIFT + WHITE and Moe needs a good song! Share a SONG (or Fairuz with SHIFT + SONG), boost his spirits with BLUE or JOKE, and hit 90%!",
     initialState: {
       mood: 38,
       patience: 55,
@@ -26,12 +26,12 @@ export const LEVELS = [
       },
       {
         id: "calm",
-        label: "Exit Overthinking (Mood >= 60°)",
+        label: "Exit Overthinking (Mood >= 60%)",
         done: run.reached60,
       },
       {
         id: "perfect",
-        label: "Hit 90°+ Perfect Mood",
+        label: "Hit 90%+ Perfect Mood",
         done: run.reached90,
       },
     ],

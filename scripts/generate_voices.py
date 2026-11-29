@@ -24,7 +24,7 @@ CLIPS = [
 
     # Primary Keys
     ("op_blue", HALA_VOICE, "+5%", HALA_PITCH, "Blue button! Make Moe laugh!"),
-    ("moe_blue", MOE_VOICE, "+9%", MOE_PITCH, "Ha ha! Now we're talking, هَلّوش! Zero wrong buttons pushed today."),
+    ("moe_blue", MOE_VOICE, "+9%", MOE_PITCH, "Yes! Now we're talking! هَلّوش, zero wrong buttons pushed today."),
 
     ("op_white", HALA_VOICE, "+4%", HALA_PITCH, "Just pressing White—keeping things nice and chill."),
     ("moe_white", MOE_VOICE, "+8%", MOE_PITCH, "Nice and calm! هَلّوش, just keep your finger far away from Orange Shift while touching White!"),
@@ -74,13 +74,13 @@ CLIPS = [
     ("moe_alt_drink", MOE_VOICE, "+10%", MOE_PITCH, "Wait a second—nobody can hit those high notes at two AM, why are we screaming?!"),
 
     ("op_love", HALA_VOICE, "+5%", HALA_PITCH, "Wait, I have a ridiculous joke for you, Moe!"),
-    ("moe_love", MOE_VOICE, "+9%", MOE_PITCH, "Ha ha! هَلّوش, why do your jokes get me every single time?! You could press Black twice and I'd still crack up!"),
+    ("moe_love", MOE_VOICE, "+9%", MOE_PITCH, "Seriously! هَلّوش, why do your jokes get me every single time?! You could press Black twice and I'd still crack up!"),
 
     ("op_alt_love", HALA_VOICE, "+5%", HALA_PITCH, "Okay, brace yourself—worst dad joke of the year!"),
     ("moe_alt_love", MOE_VOICE, "+8%", MOE_PITCH, "Ugh, why did I actually laugh at a dad joke?! That was so terrible it looped back to genius!"),
 
     ("op_shift_love", HALA_VOICE, "+5%", HALA_PITCH, "Bringing up that legendary university inside joke!"),
-    ("moe_shift_love", MOE_VOICE, "+9%", MOE_PITCH, "No way—we agreed never to mention that uni story in public! Haha, mood completely restored!"),
+    ("moe_shift_love", MOE_VOICE, "+9%", MOE_PITCH, "No way—we agreed never to mention that uni story in public! Mood completely restored!"),
 
     ("op_gift", HALA_VOICE, "+5%", HALA_PITCH, "Ooh, a surprise gift from Moe?! Don't mind if I accept!"),
     ("moe_gift", MOE_VOICE, "+9%", MOE_PITCH, "Surprise gift delivered straight to you! Always happy to spoil my favorite friend!"),
@@ -88,12 +88,18 @@ CLIPS = [
     ("op_shift_gift", HALA_VOICE, "+5%", HALA_PITCH, "Accepting the VIP Luxury Gift from Moe—okay, you win!"),
     ("moe_shift_gift", MOE_VOICE, "+9%", MOE_PITCH, "VIP Luxury Gift accepted! Gold confetti and pure good vibes!"),
 
+    ("op_bribe", HALA_VOICE, "+5%", HALA_PITCH, "Here's a little surprise treat for you, Moe!"),
+    ("moe_bribe", MOE_VOICE, "+9%", MOE_PITCH, "A surprise treat for me?! Shameless bribery works every single time!"),
+
+    ("op_shift_bribe", HALA_VOICE, "+6%", HALA_PITCH, "Deploying the VIP Luxury Bribe!"),
+    ("moe_shift_bribe", MOE_VOICE, "+9%", MOE_PITCH, "Boom! Your VIP Luxury Bribe wiped out the entire meltdown! Everything is golden!"),
+
     # Secrets & Panic Reset
     ("op_shift_alt", HALA_VOICE, "+5%", HALA_PITCH, "Wait—what happens if I press Shift AND Alt together?!"),
     ("moe_shift_alt", MOE_VOICE, "+9%", MOE_PITCH, "Wait a second—how did you find the secret cheat code?! Who showed you Page 404?!"),
 
     ("op_blue_5x", HALA_VOICE, "+6%", HALA_PITCH, "Blue, Blue, Blue, Blue, Blue!"),
-    ("moe_blue_5x", MOE_VOICE, "+10%", MOE_PITCH, "Five Blue presses in a row?! One hundred degrees! You just broke the happiness thermometer!"),
+    ("moe_blue_5x", MOE_VOICE, "+10%", MOE_PITCH, "Five Blue presses in a row?! One hundred percent! You just maxed out the happiness gauge!"),
 
     ("op_reset", HALA_VOICE, "+5%", HALA_PITCH, "Hitting the emergency fix button! Cute baby photo deployed!"),
     ("moe_reset", MOE_VOICE, "+8%", MOE_PITCH, "Okay, cute baby photo and a good joke worked. Crisis officially over!"),

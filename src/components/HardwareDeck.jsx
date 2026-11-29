@@ -51,7 +51,8 @@ export default function HardwareDeck({
   const foodPrev = getPreview("food", "Feed");
   const drinkPrev = getPreview("drink", "Fairuz");
   const lovePrev = getPreview("love", "Hearts");
-  const giftPrev = getPreview("gift", "Bribe");
+  const giftPrev = getPreview("gift", "Accept");
+  const bribePrev = getPreview("bribe", "Buy Forgiveness!");
 
   return (
     <section className="hardware-deck" aria-label="MOE-OS Control Keypad">
@@ -309,6 +310,19 @@ export default function HardwareDeck({
           <span className="care-sub">{giftPrev.text}</span>
         </button>
       </div>
+
+      {/* Row 4: Mechanical Spacebar BRIBE Key */}
+      <button
+        type="button"
+        className={`hw-spacebar ${pressedKey === "bribe" ? "is-pressed" : ""} ${
+          bribePrev.morphed ? "is-combo-target" : ""
+        }`}
+        onClick={() => handlePrimaryTap("bribe")}
+      >
+        <span aria-hidden="true">💰</span>
+        <span className="spacebar-name">BRIBE</span>
+        <span className="spacebar-sub">{bribePrev.text}</span>
+      </button>
     </section>
   );
 }

@@ -22,6 +22,8 @@ export const DISCOVERABLE_COMBOS = [
   { id: "alt_drink", keys: "ALT + SONG", title: "2AM Car Karaoke Chaos", category: "Music Combo", hint: "Tap ALT then SONG.", secret: false },
   { id: "alt_love", keys: "ALT + JOKE", title: "Terrible Dad Joke Groan", category: "Joke Combo", hint: "Tap ALT then JOKE.", secret: false },
   { id: "shift_gift", keys: "SHIFT + GIFT", title: "Accept VIP Luxury Gift", category: "Gift Combo", hint: "Tap Orange SHIFT then GIFT.", secret: false },
+  { id: "bribe", keys: "BRIBE (Spacebar)", title: "Shameless Bribery", category: "Bribe Key", hint: "Tap the golden Spacebar BRIBE key!", secret: false },
+  { id: "shift_bribe", keys: "SHIFT + BRIBE", title: "VIP Luxury Bribe", category: "Bribe Combo", hint: "Tap Orange SHIFT then the Spacebar BRIBE!", secret: false },
   { id: "shift_alt", keys: "SHIFT + ALT", title: "Secret Cheat Code!", category: "Secret", hint: "Tap Orange SHIFT and then tap ALT!", secret: true },
   { id: "blue_5x", keys: "BLUE × 5 Fast", title: "Super Giggle Overdrive", category: "Secret", hint: "Tap BLUE five times super fast!", secret: true },
   { id: "alt_food", keys: "ALT + FLOWERS", title: "Accept Midnight Jasmine", category: "Secret", hint: "Tap ALT then FLOWERS.", secret: true },
@@ -36,6 +38,7 @@ export const KEY_COMBO_PREVIEW = {
     drink: { id: "shift_drink", label: "Fairuz 🎶" },
     love: { id: "shift_love", label: "Uni Joke!" },
     gift: { id: "shift_gift", label: "VIP Gift" },
+    bribe: { id: "shift_bribe", label: "Mega Bribe!" },
     alt: { id: "shift_alt", label: "Cheat Code" },
   },
   alt: {
@@ -46,6 +49,7 @@ export const KEY_COMBO_PREVIEW = {
     drink: { id: "alt_drink", label: "Karaoke!" },
     love: { id: "alt_love", label: "Dad Joke!" },
     gift: { id: "gift", label: "Accept!" },
+    bribe: { id: "bribe", label: "Bribe!" },
     shift: { id: "shift_alt", label: "Cheat Code" },
   },
 };
@@ -401,8 +405,8 @@ export function resolveAction(actionId, ctx) {
           moe: `Instant truce, ${name}! Good jokes unlock automatic VIP immunity!`,
         },
         {
-          op: `Guess what? Even my thermometer just smiled at that pun!`,
-          moe: `Haha stop! Mood just jumped straight past 90 degrees!`,
+          op: `Guess what? Even my mood meter just smiled at that pun!`,
+          moe: `Stop! Mood just jumped straight past 90 percent!`,
         },
         {
           op: `Breaking news: Fairuz AND a bad pun walk into university together...`,
@@ -504,6 +508,47 @@ export function resolveAction(actionId, ctx) {
       };
     }
 
+    case "bribe": {
+      return {
+        comboId: "bribe",
+        moodDelta: 24,
+        patienceDelta: 20,
+        hungerDelta: 10,
+        beverageDelta: 8,
+        moeExpr: "laugh",
+        halaExpr: "wink",
+        operatorSpeech: `Here's a little surprise treat for you, Moe!`,
+        burst: "BRIBE!! 💰",
+        speech: `A surprise treat from ${name}?! Shameless bribery works every single time!`,
+        sfx: "laugh",
+        overlay: "gift",
+        statKey: "gifts",
+      };
+    }
+
+    case "shift_bribe": {
+      const wasBad = mood < 30;
+      return {
+        comboId: "shift_bribe",
+        moodDelta: wasBad ? Math.max(48, 84 - mood) : 34,
+        patienceDelta: 48,
+        hungerDelta: 15,
+        beverageDelta: 15,
+        forceMinMood: 84,
+        clearIceAge: true,
+        moeExpr: "laugh",
+        halaExpr: "wink",
+        operatorSpeech: `Deploying the VIP Luxury Bribe!`,
+        burst: "MEGA BRIBE! ✨",
+        speech: wasBad
+          ? `Boom! ${name}'s VIP Luxury Bribe wiped out the entire meltdown! Everything is golden!`
+          : `VIP Luxury Bribe accepted, ${name}! Gold confetti and pure good vibes!`,
+        sfx: "super",
+        overlay: "gift",
+        statKey: "gifts",
+      };
+    }
+
     case "shift_alt": {
       return {
         comboId: "shift_alt",
@@ -533,8 +578,8 @@ export function resolveAction(actionId, ctx) {
         moeExpr: "laugh",
         halaExpr: "wink",
         operatorSpeech: `Blue Blue Blue Blue Blue!!`,
-        burst: "100° SUPER!",
-        speech: `Five Blue presses in a row?! One hundred degrees! ${name} just broke the happiness thermometer!`,
+        burst: "100% SUPER!",
+        speech: `Five Blue presses in a row?! One hundred percent! ${name} just maxed out the happiness gauge!`,
         sfx: "super",
         overlay: "super",
         statKey: "laughs",

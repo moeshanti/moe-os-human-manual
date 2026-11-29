@@ -12,6 +12,22 @@ const BG_TRACKS = {
   funk: `/assets/audio/bg-funky-upbeat.mp3?v=${APP_VERSION}`,
 };
 
+const LAUGH_CLIPS = {
+  male: `/assets/audio/laugh-male.mp3?v=${APP_VERSION}`,
+  female: `/assets/audio/laugh-female.mp3?v=${APP_VERSION}`,
+};
+
+const HALA_LAUGH_CLIPS = new Set(["blue_5x", "favor_whatsapp_sticker"]);
+const MOE_LAUGH_CLIPS = new Set([
+  "blue",
+  "love",
+  "shift_love",
+  "bribe",
+  "favor_whatsapp_sticker",
+  "favor_bestie_immunity",
+  "blue_5x",
+]);
+
 const ROBOTIC_VOICE_DENYLIST = [
   "albert", "bad news", "bahh", "bells", "boing", "bubbles", "cellos",
   "fred", "good news", "jester", "junior", "organ", "ralph", "superstar",
@@ -370,7 +386,12 @@ class SoundEngine {
       onSpeakerChange?.("operator");
       let playedMp3 = false;
       if (clipId && operatorGender === "female") {
-        playedMp3 = await this.playAudioClip(`/assets/voices/op_${clipId}.mp3?v=${APP_VERSION}`, token);
+        if (HALA_LAUGH_CLIPS.has(clipId)) {
+          await this.playAudioClip(LAUGH_CLIPS.female, token);
+        }
+        if (token === this.speechToken) {
+          playedMp3 = await this.playAudioClip(`/assets/voices/op_${clipId}.mp3?v=${APP_VERSION}`, token);
+        }
       }
       if (!playedMp3 && token === this.speechToken) {
         const spokenOp = operatorLine.replace(/Haloush/gi, "Hal-loosh");
@@ -384,7 +405,12 @@ class SoundEngine {
       onSpeakerChange?.("moe");
       let playedMp3 = false;
       if (clipId) {
-        playedMp3 = await this.playAudioClip(`/assets/voices/moe_${clipId}.mp3?v=${APP_VERSION}`, token);
+        if (MOE_LAUGH_CLIPS.has(clipId)) {
+          await this.playAudioClip(LAUGH_CLIPS.male, token);
+        }
+        if (token === this.speechToken) {
+          playedMp3 = await this.playAudioClip(`/assets/voices/moe_${clipId}.mp3?v=${APP_VERSION}`, token);
+        }
       }
       if (!playedMp3 && token === this.speechToken) {
         const spokenMoe = moeLine.replace(/Haloush/gi, "Hal-loosh");

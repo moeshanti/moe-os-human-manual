@@ -447,7 +447,7 @@ export default function App() {
         if (nextMood >= 85) run.reached85 = true;
         if (nextMood >= 90) run.reached90 = true;
         if (nextMood < 15) run.hitMeltdown = true;
-        if (wasIceAge && (actionId === "shift_gift" || actionId === "reset")) {
+        if (wasIceAge && (actionId === "shift_gift" || actionId === "shift_bribe" || actionId === "reset")) {
           run.defrosted = true;
         }
         if (nextMood - prevMood > 0) {
@@ -476,7 +476,7 @@ export default function App() {
           const meta = DISCOVERABLE_COMBOS.find((c) => c.id === result.comboId);
           if (meta) {
             showToastMsg(
-              `🔓 Combo ${unlockedCombos.length}/18 (+1 🎟️ Favor!)`,
+              `🔓 Combo ${unlockedCombos.length}/${DISCOVERABLE_COMBOS.length} (+1 🎟️ Favor!)`,
               `${meta.keys} — ${meta.title}`
             );
           }
@@ -890,8 +890,8 @@ export default function App() {
       stars: won ? Math.max(1, stars) : 0,
       score: finalScore,
       summary: won
-        ? `Cleared at ${Math.round(mood)}°! +1 🎟️ Favor earned!`
-        : `Completed ${doneCount}/${checks.length} goals (${Math.round(mood)}°). Try again!`,
+        ? `Cleared at ${Math.round(mood)}% Mood! +1 🎟️ Favor earned!`
+        : `Completed ${doneCount}/${checks.length} goals (${Math.round(mood)}% Mood). Try again!`,
     });
 
     updateOperatorProgress((op) => {

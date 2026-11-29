@@ -4,8 +4,8 @@ const TOUR_STEPS = [
   {
     step: "1 / 3",
     icon: "🌡️",
-    title: "Watch the 3D Thermometer (0°–100°)",
-    body: "The glass thermometer fills and changes color live! Keep Moe happy above 60°, or watch it boil red if you hold BLACK!",
+    title: "Watch the 3D Mood Gauge (0%–100%)",
+    body: "The glass meter fills and changes color live! Keep Moe happy above 60%, or watch it drop red if you hold BLACK!",
   },
   {
     step: "2 / 3",

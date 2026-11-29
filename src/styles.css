@@ -347,7 +347,7 @@ dialog::backdrop {
   animation: burstPop 300ms linear(0, 0.45 18%, 1.1 42%, 0.96 68%, 1) both;
 }
 
-.three-canvas-mount { width: 100%; height: clamp(370px, 53dvh, 480px); border-radius: 20px; overflow: hidden; touch-action: none; }
+.three-canvas-mount { width: 100%; height: clamp(400px, 56dvh, 510px); border-radius: 20px; overflow: hidden; touch-action: none; }
 .three-canvas-mount canvas { display: block; width: 100%; height: 100%; }
 
 .webgl-fallback-stage { display: flex; justify-content: center; gap: 1rem; padding: 1rem; }
@@ -663,7 +663,30 @@ dialog::backdrop {
 .pill-flowers { background: #fff1f2; color: #0f172a; border-bottom-color: #fda4af; }
 .pill-song { background: #ecfdf5; color: #0f172a; border-bottom-color: #6ee7b7; }
 .pill-joke { background: #fefce8; color: #0f172a; border-bottom-color: #fde047; }
-.pill-bribe { background: #fdf2f8; color: #0f172a; border-bottom-color: #f9a8d4; }
+.pill-gift { background: #fdf2f8; color: #0f172a; border-bottom-color: #f9a8d4; }
+.pill-bribe { background: #fef3c7; color: #0f172a; border-bottom-color: #f59e0b; }
+
+.hw-spacebar {
+  width: min(100%, 340px);
+  margin: 0.45rem auto 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.62rem 1rem;
+  border: 0;
+  border-radius: 16px;
+  border-bottom: 4px solid #f59e0b;
+  background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+  color: #0f172a;
+  font-family: var(--font-display);
+  font-weight: 700;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28);
+}
+.hw-spacebar .spacebar-name { font-size: 0.96rem; letter-spacing: 0.03em; }
+.hw-spacebar .spacebar-sub { font-size: 0.78rem; font-weight: 700; color: #92400e; }
+.hw-spacebar.is-pressed { transform: translateY(3px); }
+.hw-spacebar.is-combo-target { outline: 2px solid #ff5c00; }
 .troubleshooting-grid { display: flex; flex-direction: column; gap: 0.65rem; }
 .ts-card, .redacted-item { background: rgba(255, 255, 255, 0.07); border: 1px solid var(--rim-light); border-radius: 18px; padding: 0.8rem 0.95rem; font-size: 0.88rem; color: #e2e8f0; display: flex; flex-direction: column; gap: 0.42rem; box-shadow: 0 5px 0 rgba(5, 8, 18, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1); }
 .ts-symptom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; font-family: var(--font-display); font-weight: 600; color: #fca5a5; }

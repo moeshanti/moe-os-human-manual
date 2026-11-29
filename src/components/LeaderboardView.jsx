@@ -1,4 +1,5 @@
 import React from "react";
+import { DISCOVERABLE_COMBOS } from "../data/combos";
 import { RELATIONSHIPS } from "../data/relationships";
 import { isCloudEnabled } from "../firebase";
 import SpriteAvatar from "./SpriteAvatar";
@@ -82,7 +83,7 @@ export default function LeaderboardView({ operators, activeOperator }) {
           <span>🌸 Flowers: <strong>{activeOperator?.food || 0}</strong></span>
           <span>🎵 Songs: <strong>{activeOperator?.beverages || 0}</strong></span>
           <span>🎁 Gifts: <strong>{activeOperator?.gifts || 0}</strong></span>
-          <span>🎛️ Combos: <strong>{(activeOperator?.unlockedCombos || []).length}/18</strong></span>
+          <span>🎛️ Combos: <strong>{(activeOperator?.unlockedCombos || []).length}/{DISCOVERABLE_COMBOS.length}</strong></span>
         </div>
       </div>
 
@@ -111,7 +112,7 @@ export default function LeaderboardView({ operators, activeOperator }) {
                   {op.isHaloush && <span className="vip-chip">👑 TOP VIP</span>}
                 </div>
                 <div className="lb-meta">
-                  {rel.shortLabel} • Combos {(op.unlockedCombos || []).length}/18 • Lvl{" "}
+                  {rel.shortLabel} • Combos {(op.unlockedCombos || []).length}/{DISCOVERABLE_COMBOS.length} • Lvl{" "}
                   {op.highestLevel || 0}/4
                 </div>
               </div>

@@ -34,11 +34,11 @@ export default function MoodTelemetry({
               key={`${lastDelta}-${m}`}
               className={`delta-chip ${lastDelta > 0 ? "is-up" : "is-down"}`}
             >
-              {lastDelta > 0 ? `+${lastDelta}°` : `${lastDelta}°`}
+              {lastDelta > 0 ? `+${lastDelta}%` : `${lastDelta}%`}
             </span>
           )}
           <span className="mood-pct" style={{ color: tier.color }}>
-            {m}°
+            {m}%
           </span>
         </div>
       </div>

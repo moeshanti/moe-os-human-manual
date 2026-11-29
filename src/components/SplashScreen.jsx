@@ -41,7 +41,7 @@ export default function SplashScreen({
           <div className="splash-title-block">
             <h1 className="splash-title">Moe&apos;s Buttons</h1>
             <p className="splash-subtitle">
-              3D Miniature Keyboard • 0–100° Mood Thermometer • Uni Favors!
+              3D Miniature Keyboard • 0–100% Mood Meter • Uni Favors!
             </p>
           </div>
         </div>

@@ -5,7 +5,7 @@ export const FAVORS_BY_RELATIONSHIP = {
       icon: "🎶",
       title: "Play a Fairuz Song",
       cost: 1,
-      hint: "+30° Mood • Instant morning peace",
+      hint: "+30% Mood • Instant morning peace",
       operatorLine: () =>
         `Hold everything Moe—I'm putting on a Fairuz classic right now!`,
       moeReply: (name) =>
@@ -21,7 +21,7 @@ export const FAVORS_BY_RELATIONSHIP = {
       icon: "🎓",
       title: "Uni Nostalgia Card",
       cost: 1,
-      hint: "+22° Mood • College finals truce",
+      hint: "+22% Mood • College finals truce",
       operatorLine: (name) =>
         `Come on Moe, we survived university together! You literally cannot stay mad at ${name}!`,
       moeReply: (name) =>
@@ -37,7 +37,7 @@ export const FAVORS_BY_RELATIONSHIP = {
       icon: "👶",
       title: "Funny Baby Sticker",
       cost: 2,
-      hint: "+34° Mood • Hilarious WA baby sticker!",
+      hint: "+34% Mood • Hilarious WA baby sticker!",
       operatorLine: () =>
         `Sending you a hilarious baby sticker on WhatsApp right now—check your chat! 👶🤣`,
       moeReply: (name) =>
@@ -53,7 +53,7 @@ export const FAVORS_BY_RELATIONSHIP = {
       icon: "🃏",
       title: "Uni Bestie Immunity",
       cost: 3,
-      hint: "Wipes Rage & Ice Age → 94° Laughing!",
+      hint: "Wipes Rage & Ice Age → 94% Laughing!",
       operatorLine: () =>
         `Cashing in my official Uni Bestie Immunity Pass! All wrong buttons officially deleted!`,
       moeReply: (name) =>
@@ -71,7 +71,7 @@ export const FAVORS_BY_RELATIONSHIP = {
       icon: "📱",
       title: "Send 3 Top-Tier Memes",
       cost: 1,
-      hint: "+20° Mood • Instant group-chat peace",
+      hint: "+20% Mood • Instant group-chat peace",
       operatorLine: () => `Sending three emergency memes right now—check your phone!`,
       moeReply: (name) => `Okay ${name}, that second reel actually broke me. Mood restored!`,
       effects: { mood: 20, patience: 18, hunger: 0, beverage: 0 },
@@ -85,7 +85,7 @@ export const FAVORS_BY_RELATIONSHIP = {
       icon: "💐",
       title: "Accept Flower Bouquet",
       cost: 2,
-      hint: "100% Flowers +30° Mood",
+      hint: "100% Flowers +30% Mood",
       operatorLine: () => `Accepting fresh jasmine and roses from Moe—okay, zero grumpy vibes now!`,
       moeReply: (name) => `Happy to send fresh flowers anytime, ${name}!`,
       effects: { mood: 30, patience: 20, hunger: 100, beverage: 0 },
@@ -99,7 +99,7 @@ export const FAVORS_BY_RELATIONSHIP = {
       icon: "🎧",
       title: "Full Aux Cord Rights",
       cost: 2,
-      hint: "+32° Mood + Clears Rage",
+      hint: "+32% Mood + Clears Rage",
       operatorLine: () => `Okay, you get full control of the car playlist for the whole drive!`,
       moeReply: (name) => `Respect, ${name}! All previous button crimes pardoned!`,
       effects: { mood: 85, forceMinMood: 85, patience: 40, hunger: 10, beverage: 10, clearIceAge: true },
@@ -115,7 +115,7 @@ export const FAVORS_BY_RELATIONSHIP = {
       icon: "📅",
       title: "Canceled 4PM Meeting",
       cost: 1,
-      hint: "+28° Mood + Thaws Ice Age!",
+      hint: "+28% Mood + Thaws Ice Age!",
       operatorLine: () => `Good news: I just turned that 4 PM Friday meeting into a two-line email!`,
       moeReply: (name) => `${name}, you are a hero! Corporate Ice Age melted instantly!`,
       effects: { mood: 28, patience: 30, hunger: 0, beverage: 10, clearIceAge: true },
@@ -145,7 +145,7 @@ export const FAVORS_BY_RELATIONSHIP = {
       icon: "🎵",
       title: "Send a Cool Song",
       cost: 1,
-      hint: "+25° Mood + Trust Boost",
+      hint: "+25% Mood + Trust Boost",
       operatorLine: () => `Hi! Sorry for poking your buttons—can I send you an awesome track?`,
       moeReply: (name) => `Okay ${name}, great music taste! You're officially cool in my book!`,
       effects: { mood: 25, patience: 20, hunger: 10, beverage: 70, clearIceAge: true },
@@ -159,7 +159,7 @@ export const FAVORS_BY_RELATIONSHIP = {
       icon: "🎁",
       title: "Legendary Peace Treat",
       cost: 2,
-      hint: "Instant 88° Happy Mood",
+      hint: "Instant 88% Happy Mood",
       operatorLine: () => `Look, I read the manual properly now—truce?`,
       moeReply: (name) => `Alright ${name}, apology accepted! Welcome to the crew!`,
       effects: { mood: 88, forceMinMood: 88, patience: 40, hunger: 25, beverage: 25, clearIceAge: true },

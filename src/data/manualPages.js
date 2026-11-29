@@ -41,11 +41,12 @@ export const MANUAL_ROWS = [
       { id: "flowers", emoji: "🌸", label: "FLOWERS" },
       { id: "song", emoji: "🎵", label: "SONG" },
       { id: "joke", emoji: "😂", label: "JOKE" },
-      { id: "bribe", emoji: "🎁", label: "GIFT" },
+      { id: "gift", emoji: "🎁", label: "GIFT" },
+      { id: "bribe", emoji: "💰", label: "BRIBE" },
     ],
-    nickname: "Friendship Rescue Row",
-    whatHappens: "Accepting fresh flowers or surprise gifts from Moe, playing Fairuz, or cracking a joke.",
-    tip: "Tap SONG anytime to spin up Fairuz with blooming flowers, or accept a bouquet from Moe!",
+    nickname: "Friendship Rescue & Spacebar",
+    whatHappens: "FLOWERS & GIFT are Haloush accepting from Moe; SONG plays Fairuz; JOKE cracks him up; and the Spacebar BRIBE lets Haloush bribe Moe out of trouble!",
+    tip: "Push Black by mistake? Smash the golden 💰 BRIBE Spacebar (or ⚡ SHIFT + 💰 BRIBE) for instant comedic forgiveness!",
   },
 ];
 
