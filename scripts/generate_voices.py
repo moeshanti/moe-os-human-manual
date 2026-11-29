@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
-Generates warm, natural neural human MP3 voiceovers for Moe (relaxed conversational Steffan)
-and Haloush (warm expressive Ava), pronouncing Haloush cleanly as "Hallouche".
+Generates warm, natural neural human MP3 voiceovers for Moe (Remy Multilingual)
+and Haloush (Emma Multilingual), pronouncing Haloush cleanly as Arabic "هَلّوش"
+and Fairuz cleanly as Arabic "فَيروز" in Moe's multilingual clips.
 """
 
 import asyncio
@@ -9,30 +10,30 @@ import os
 import edge_tts
 
 OUT_DIR = "/Users/mohammadelshanti/MoeManual-Haloush-Fun/public/assets/voices"
-MOE_VOICE = "en-US-SteffanNeural"
-HALA_VOICE = "en-US-AvaMultilingualNeural"
+MOE_VOICE = "fr-FR-RemyMultilingualNeural"
+HALA_VOICE = "en-US-EmmaMultilingualNeural"
 
 CLIPS = [
     # Welcome
     ("op_welcome", HALA_VOICE, "+4%", "Ooh, a 3D keyboard! Okay, let's see what happens!"),
-    ("moe_welcome", MOE_VOICE, "+2%", "Hey Hallouche! Welcome to your official Moe controller—just try not to hit Orange Shift plus White unless you want me overthinking all night!"),
+    ("moe_welcome", MOE_VOICE, "+2%", "Hello, هَلّوش! Welcome to your official Moe controller—just try not to hit Orange Shift plus White unless you want me overthinking all night!"),
 
     # Primary Keys
     ("op_blue", HALA_VOICE, "+4%", "Blue button! Make Moe laugh!"),
-    ("moe_blue", MOE_VOICE, "+2%", "Ha ha! Now we're talking, Hallouche! Zero wrong buttons pushed today."),
+    ("moe_blue", MOE_VOICE, "+2%", "Ha ha! Now we're talking, هَلّوش! Zero wrong buttons pushed today."),
 
     ("op_white", HALA_VOICE, "+3%", "Just pressing White—keeping things nice and chill."),
-    ("moe_white", MOE_VOICE, "+1%", "Nice and calm, Hallouche! Just keep your finger far away from Orange Shift while touching White!"),
+    ("moe_white", MOE_VOICE, "+1%", "Nice and calm, هَلّوش! Just keep your finger far away from Orange Shift while touching White!"),
 
     ("op_black_tap", HALA_VOICE, "+5%", "Oops! My finger slipped onto Black!"),
-    ("moe_black_tap", MOE_VOICE, "+0%", "Fine. Hallouche, please do not ask me if you pushed a wrong button right now!"),
+    ("moe_black_tap", MOE_VOICE, "+0%", "Fine. هَلّوش, please do not ask me if you pushed a wrong button right now!"),
 
     ("op_black_hold", HALA_VOICE, "+6%", "Whoa okay—bad button, bad button! Let me fix it!"),
-    ("moe_black_hold", MOE_VOICE, "+3%", "Hey! You held the Black button! Do not ask me if I'm mad—play Fairuz or cash in a uni favor right now!"),
+    ("moe_black_hold", MOE_VOICE, "+3%", "Hey! You held the Black button! Do not ask me if I'm mad—play فَيروز or cash in a uni favor right now!"),
 
     # Combos
     ("op_shift_white", HALA_VOICE, "+4%", "Wait... did I push a wrong button?!"),
-    ("moe_shift_white", MOE_VOICE, "+2%", "No, no, I'm totally fine, Hallouche! Just writing a four-page essay in my head because you pressed Orange Shift plus White!"),
+    ("moe_shift_white", MOE_VOICE, "+2%", "No, no, I'm totally fine, هَلّوش! Just writing a four-page essay in my head because you pressed Orange Shift plus White!"),
 
     ("op_shift_blue", HALA_VOICE, "+5%", "Orange Shift plus Blue! Maximum hype!"),
     ("moe_shift_blue", MOE_VOICE, "+4%", "Yes! Maximum enthusiasm unlocked! Get ready for legendary weekend plans and three excited voice notes!"),
@@ -49,27 +50,27 @@ CLIPS = [
     ("op_alt_black", HALA_VOICE, "+5%", "Hey! Don't leave me on read!"),
     ("moe_alt_black", MOE_VOICE, "-1%", "Seen at seven oh four. Typing... and stopped typing. Think about what you did!"),
 
-    # Flowers, Music, Jokes & Gifts (Moe sends -> Hallouche accepts)
+    # Flowers, Music, Jokes & Gifts (Moe sends -> Haloush accepts)
     ("op_food", HALA_VOICE, "+4%", "Ooh, accepting fresh flowers from you, Moe! You actually have great taste!"),
-    ("moe_food", MOE_VOICE, "+2%", "Bringing you fresh flowers, Hallouche! Seeing you smile instantly puts me in the best mood!"),
+    ("moe_food", MOE_VOICE, "+2%", "Bringing you fresh flowers, هَلّوش! Seeing you smile instantly puts me in the best mood!"),
 
     ("op_shift_food", HALA_VOICE, "+5%", "Wait—a giant bouquet just for me?! Accepting immediately!"),
-    ("moe_shift_food", MOE_VOICE, "+4%", "A whole garden bouquet delivered straight to you, Hallouche! Zero wrong buttons today!"),
+    ("moe_shift_food", MOE_VOICE, "+4%", "A whole garden bouquet delivered straight to you, هَلّوش! Zero wrong buttons today!"),
 
     ("op_alt_food", HALA_VOICE, "+5%", "Midnight jasmine and wildflowers from Moe?! Best surprise ever!"),
     ("moe_alt_food", MOE_VOICE, "+4%", "Picked out midnight jasmine just for you! All button crimes officially forgiven!"),
 
     ("op_drink", HALA_VOICE, "+4%", "Sharing a classic Fairuz track with you!"),
-    ("moe_drink", MOE_VOICE, "+2%", "Ooh, Fairuz! Hallouche, you always know the exact song to light up the whole room!"),
+    ("moe_drink", MOE_VOICE, "+2%", "Ooh, فَيروز! هَلّوش, you always know the exact song to light up the whole room!"),
 
     ("op_shift_drink", HALA_VOICE, "+4%", "Hold everything—opening the Fairuz Jukebox for you!"),
-    ("moe_shift_drink", MOE_VOICE, "+2%", "Okay Hallouche, Fairuz and flowers instantly melt any bad mood. Pure peace!"),
+    ("moe_shift_drink", MOE_VOICE, "+2%", "Okay, هَلّوش, فَيروز and flowers instantly melt any bad mood. Pure peace!"),
 
     ("op_alt_drink", HALA_VOICE, "+5%", "Turning the speakers to one hundred—car karaoke time!"),
     ("moe_alt_drink", MOE_VOICE, "+7%", "Wait a second—nobody can hit those high notes at two AM, why are we screaming?!"),
 
     ("op_love", HALA_VOICE, "+4%", "Wait, I have a ridiculous joke for you, Moe!"),
-    ("moe_love", MOE_VOICE, "+2%", "Ha ha! Hallouche, why do your jokes get me every single time?! You could press Black twice and I'd still crack up!"),
+    ("moe_love", MOE_VOICE, "+2%", "Ha ha! هَلّوش, why do your jokes get me every single time?! You could press Black twice and I'd still crack up!"),
 
     ("op_alt_love", HALA_VOICE, "+4%", "Okay, brace yourself—worst dad joke of the year!"),
     ("moe_alt_love", MOE_VOICE, "+2%", "Ugh, why did I actually laugh at a dad joke?! That was so terrible it looped back to genius!"),
@@ -95,13 +96,13 @@ CLIPS = [
 
     # University Favors (Zero romance!)
     ("op_favor_fairuz_song", HALA_VOICE, "+4%", "Hold everything Moe—I'm putting on a Fairuz classic right now!"),
-    ("moe_favor_fairuz_song", MOE_VOICE, "+2%", "Ugh, okay Hallouche, Fairuz literally fixes everything between us. All button crimes forgiven!"),
+    ("moe_favor_fairuz_song", MOE_VOICE, "+2%", "Ugh, okay, هَلّوش, فَيروز literally fixes everything between us. All button crimes forgiven!"),
 
-    ("op_favor_uni_nostalgia", HALA_VOICE, "+3%", "Come on Moe, we survived university together! You literally cannot stay mad at Hallouche!"),
+    ("op_favor_uni_nostalgia", HALA_VOICE, "+3%", "Come on Moe, we survived university together! You literally cannot stay mad at هَلّوش!"),
     ("moe_favor_uni_nostalgia", MOE_VOICE, "+2%", "Okay fine, pulling the university card is an unfair cheat code. I'm smiling!"),
 
     ("op_favor_whatsapp_sticker", HALA_VOICE, "+4%", "Sending you a hilarious baby sticker on WhatsApp right now—check your chat!"),
-    ("moe_favor_whatsapp_sticker", MOE_VOICE, "+4%", "Ha ha ha! Okay Hallouche, where do you even find these crazy baby stickers?! Mood instantly saved!"),
+    ("moe_favor_whatsapp_sticker", MOE_VOICE, "+4%", "Ha ha ha! Okay, هَلّوش, where do you even find these crazy baby stickers?! Mood instantly saved!"),
 
     ("op_favor_bestie_immunity", HALA_VOICE, "+5%", "Cashing in my official Uni Bestie Immunity Pass! All wrong buttons officially deleted!"),
     ("moe_favor_bestie_immunity", MOE_VOICE, "+4%", "Alright, immunity pass accepted! Even after pushing Black, I can't stop laughing!"),

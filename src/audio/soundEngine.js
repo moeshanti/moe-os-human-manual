@@ -1,6 +1,7 @@
 /**
  * Studio Audio Engine v2.3.2
- * - Casual Male Voice (Steffan) + Female Voice (Ava Multilingual, "Hallouche") neural MP3s
+ * - Warm Male Voice (Remy Multilingual) + Female Voice (Emma Multilingual) neural MP3s
+ *   using native Arabic "هَلّوش" & "فَيروز" pronunciation cues inside English lines
  * - Warm Arabic / Levantine Cafe Groove (Maqsum Darbuka + Oud + Qanun)
  * - Real Fairuz song preview playback + Fairuz Oud morning interlude fallback
  */
@@ -372,7 +373,7 @@ class SoundEngine {
         playedMp3 = await this.playAudioClip(`/assets/voices/op_${clipId}.mp3?v=${APP_VERSION}`, token);
       }
       if (!playedMp3 && token === this.speechToken) {
-        const spokenOp = operatorLine.replace(/Haloush/gi, "Hallouche");
+        const spokenOp = operatorLine.replace(/Haloush/gi, "Hal-loosh");
         await this.speakBrowserFallback(spokenOp, operatorGender, token);
       }
     }
@@ -386,7 +387,7 @@ class SoundEngine {
         playedMp3 = await this.playAudioClip(`/assets/voices/moe_${clipId}.mp3?v=${APP_VERSION}`, token);
       }
       if (!playedMp3 && token === this.speechToken) {
-        const spokenMoe = moeLine.replace(/Haloush/gi, "Hallouche");
+        const spokenMoe = moeLine.replace(/Haloush/gi, "Hal-loosh");
         await this.speakBrowserFallback(spokenMoe, "male", token);
       }
     }
