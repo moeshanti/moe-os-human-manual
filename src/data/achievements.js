@@ -15,7 +15,7 @@ export const ACHIEVEMENTS = [
     id: "corporate_defroster",
     icon: "🧊",
     title: "Corporate Defroster",
-    desc: "Trigger Corporate Ice Age and thaw it with SHIFT + GIFT.",
+    desc: "Trigger Corporate Ice Age and thaw it with SHIFT + BRIBE.",
   },
   {
     id: "peak_charm",
@@ -31,21 +31,21 @@ export const ACHIEVEMENTS = [
   },
   {
     id: "pin_paramedic",
-    icon: "📎",
-    title: "Pinhole Paramedic",
-    desc: "Use the recessed RESET pinhole during a meltdown.",
+    icon: "🚨",
+    title: "Emergency Fixer",
+    desc: "Hit the red FIX button during a meltdown.",
   },
   {
     id: "root_hacker",
     icon: "🕶️",
-    title: "Page 404 Hacker",
-    desc: "Combine Orange SHIFT + ALT for Root Developer Override.",
+    title: "Page 404 Secret Finder",
+    desc: "Combine Orange SHIFT + ALT for the Secret Cheat Code.",
   },
   {
     id: "combo_hunter",
     icon: "🎛️",
-    title: "Console Virtuoso",
-    desc: "Discover 10 or more unique combos.",
+    title: "Combo Champion",
+    desc: "Discover 10 or more unique button combos.",
   },
   {
     id: "group_firefighter",
@@ -56,7 +56,7 @@ export const ACHIEVEMENTS = [
   {
     id: "master_operator",
     icon: "🪪",
-    title: "Master Operator",
-    desc: "Conquer Level 4 Boss Mode and earn your License.",
+    title: "Best Friend VIP",
+    desc: "Conquer Level 4 Boss Mode and earn your Best Friend License.",
   },
 ];

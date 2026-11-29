@@ -45,6 +45,7 @@ export default function App() {
   );
 
   const [musicOn, setMusicOn] = useState(true);
+  const [musicVibe, setMusicVibe] = useState("tabla");
   const [voiceOn, setVoiceOn] = useState(true);
 
   const [mood, setMood] = useState(68);
@@ -1055,6 +1056,23 @@ export default function App() {
               +
             </button>
           </div>
+
+          <button
+            type="button"
+            className="audio-toggle-btn is-vibe"
+            onClick={() => {
+              const next = musicVibe === "tabla" ? "funk" : "tabla";
+              setMusicVibe(next);
+              if (!musicOn) {
+                setMusicOn(true);
+                soundEngine.setMusicEnabled(true);
+              }
+              soundEngine.setMusicVibe(next);
+            }}
+            title="Switch music groove (Arabic Tabla / Upbeat Funk)"
+          >
+            {musicVibe === "tabla" ? "🥁 Tabla" : "🎸 Funk"}
+          </button>
 
           <button
             type="button"

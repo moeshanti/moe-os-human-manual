@@ -2,7 +2,7 @@ export const LEVELS = [
   {
     id: 1,
     number: 1,
-    title: "Rookie Operator (1-on-1)",
+    title: "Rookie Button Pusher (1-on-1)",
     subtitle: "Guided Warm-Up",
     duration: 45,
     difficulty: "EASY",
@@ -100,7 +100,7 @@ export const LEVELS = [
     duration: 60,
     difficulty: "HARD",
     briefing:
-      "Your crew joined the console! Watch the live Group Chat Ticker—friends will randomly tap BLACK, steal fries, and ask 'Did I push a wrong button?'. Counter their chaos and finish at 70%+ Mood!",
+      "Your crew joined the game! Watch the live Group Chat Ticker—friends will randomly tap BLACK, pause Fairuz, and ask 'Did I push a wrong button?'. Counter their chaos and finish at 70%+ Mood!",
     initialState: {
       mood: 64,
       patience: 65,
@@ -123,12 +123,12 @@ export const LEVELS = [
         moeExpr: "overthink",
       },
       {
-        action: "drank the last iced coffee!",
+        action: "paused the Fairuz playlist!",
         effect: { beverage: -25, mood: -10 },
         moeExpr: "needs-drink",
       },
       {
-        action: "ate Moe's emergency fries!",
+        action: "knocked over the flower vase!",
         effect: { hunger: -26, mood: -12 },
         moeExpr: "needs-drink",
       },
@@ -160,11 +160,11 @@ export const LEVELS = [
     id: 4,
     number: 4,
     title: "Boss Mode: Corporate Ice Age",
-    subtitle: "Master License Gauntlet",
+    subtitle: "Best Friend License Gauntlet",
     duration: 60,
     difficulty: "BOSS",
     briefing:
-      "Q4 Audits, double-crises, and Corporate Ice Age strikes! Use SHIFT + GIFT to defrost Ice Age, keep needs alive, hit 85%+ peak mood at least once, and survive at 75%+ to earn your Official Master Operator License!",
+      "Q4 Audits, double-crises, and Corporate Ice Age strikes! Use SHIFT + BRIBE to defrost Ice Age, keep Flowers & Vibes up, hit 85%+ peak mood once, and finish at 75%+ to win your Best Friend License!",
     initialState: {
       mood: 46,
       patience: 48,

@@ -31,8 +31,8 @@ export default function LeaderboardView({ operators, activeOperator }) {
       holder: pickTop("blackPresses"),
     },
     {
-      emoji: "☕",
-      title: "Chief Beverage Officer",
+      emoji: "🎶",
+      title: "Fairuz DJ",
       holder: pickTop("beverages"),
     },
     {
@@ -78,7 +78,8 @@ export default function LeaderboardView({ operators, activeOperator }) {
         <div className="lifetime-metrics">
           <span>😂 Laughs: <strong>{activeOperator?.laughs || 0}</strong></span>
           <span>💀 Meltdowns: <strong>{activeOperator?.meltdowns || 0}</strong></span>
-          <span>☕ Drinks: <strong>{activeOperator?.beverages || 0}</strong></span>
+          <span>🌸 Flowers: <strong>{activeOperator?.food || 0}</strong></span>
+          <span>🎵 Songs: <strong>{activeOperator?.beverages || 0}</strong></span>
           <span>🎁 Gifts: <strong>{activeOperator?.gifts || 0}</strong></span>
           <span>🎛️ Combos: <strong>{(activeOperator?.unlockedCombos || []).length}/18</strong></span>
         </div>

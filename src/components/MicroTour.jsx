@@ -17,7 +17,7 @@ const TOUR_STEPS = [
     step: "3 / 3",
     icon: "🎓",
     title: "Cash In University Favors!",
-    body: "Pushed a wrong button? Spend your 🎟️ Uni Favors below to bail yourself out with coffee runs, nostalgia, or dinner bribes!",
+    body: "Pushed a wrong button? Spend your 🎟️ Uni Favors below to bail yourself out with Fairuz classics, uni nostalgia, or lunch treats!",
   },
 ];
 

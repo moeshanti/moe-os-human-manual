@@ -49,7 +49,7 @@ export default function HardwareDeck({
   const whitePrev = getPreview("white", "Calm");
   const blackPrev = getPreview("black", "Tap / Hold");
   const foodPrev = getPreview("food", "Feed");
-  const drinkPrev = getPreview("drink", "Coffee");
+  const drinkPrev = getPreview("drink", "Fairuz");
   const lovePrev = getPreview("love", "Hearts");
   const giftPrev = getPreview("gift", "Bribe");
 

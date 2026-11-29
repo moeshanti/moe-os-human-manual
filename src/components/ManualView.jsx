@@ -49,7 +49,7 @@ export default function ManualView() {
             Official Friendship Field Guide
           </h2>
           <p>
-            Prepared exclusively after Hallouche innocently asked:{" "}
+            Prepared exclusively after Haloush innocently asked:{" "}
             <em>&ldquo;Did I push a wrong button?&rdquo;</em>
           </p>
         </div>
@@ -150,7 +150,7 @@ export default function ManualView() {
       </section>
 
       <footer className="manual-footer">
-        <span>Official Hallouche Leak Edition</span>
+        <span>Official Haloush Leak Edition</span>
         <span>v{APP_VERSION}</span>
       </footer>
     </article>

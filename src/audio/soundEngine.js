@@ -6,6 +6,11 @@
  */
 import { APP_VERSION } from "../config/version";
 
+const BG_TRACKS = {
+  tabla: `/assets/audio/bg-arabic-tabla.mp3?v=${APP_VERSION}`,
+  funk: `/assets/audio/bg-funky-upbeat.mp3?v=${APP_VERSION}`,
+};
+
 const ROBOTIC_VOICE_DENYLIST = [
   "albert", "bad news", "bahh", "bells", "boing", "bubbles", "cellos",
   "fred", "good news", "jester", "junior", "organ", "ralph", "superstar",
@@ -60,13 +65,18 @@ class SoundEngine {
     this.voiceEnabled = true;
     this.unlocked = false;
     this.musicMood = "happy";
+    this.musicVibe = "tabla";
     this.musicTimer = null;
     this.stepIndex = 0;
     this.fairuzLockUntil = 0;
+    this.isSpeaking = false;
+    this.isFairuzPlaying = false;
 
     this.voices = [];
     this.speechToken = 0;
     this.activeAudio = null;
+    this.bgAudio = null;
+    this.bgUsingRealAudio = false;
     this.fairuzAudio = null;
     this.fairuzFallbackTimer = null;
 
@@ -147,27 +157,88 @@ class SoundEngine {
     this.startMusicLoop();
   }
 
+  updateBgVolume() {
+    if (this.bgAudio) {
+      if (!this.musicEnabled || this.isFairuzPlaying) {
+        this.bgAudio.volume = 0;
+      } else {
+        this.bgAudio.volume = this.isSpeaking ? 0.055 : 0.26;
+      }
+    }
+    if (this.musicGain && this.ctx) {
+      const target =
+        !this.musicEnabled || this.bgUsingRealAudio || this.isFairuzPlaying
+          ? 0.0
+          : this.isSpeaking
+          ? 0.04
+          : 0.14;
+      this.musicGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.1);
+    }
+  }
+
   duckMusic(isSpeaking) {
-    if (!this.musicGain || !this.ctx) return;
-    const target = !this.musicEnabled ? 0.0 : isSpeaking ? 0.055 : 0.16;
-    this.musicGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.1);
+    this.isSpeaking = Boolean(isSpeaking);
+    this.updateBgVolume();
+  }
+
+  setMusicVibe(vibe) {
+    if (vibe !== "tabla" && vibe !== "funk") return;
+    this.musicVibe = vibe;
+    if (this.bgAudio) {
+      try {
+        this.bgAudio.pause();
+      } catch {
+        // Ignore
+      }
+      this.bgAudio.src = BG_TRACKS[vibe];
+      this.bgAudio.load();
+    }
+    if (this.musicEnabled && this.unlocked) {
+      this.startRealBgTrack();
+    }
+  }
+
+  startRealBgTrack() {
+    if (typeof Audio === "undefined") return;
+    if (!this.bgAudio) {
+      this.bgAudio = new Audio(BG_TRACKS[this.musicVibe] || BG_TRACKS.tabla);
+      this.bgAudio.loop = true;
+      this.bgAudio.preload = "auto";
+    }
+    const targetSrc = BG_TRACKS[this.musicVibe] || BG_TRACKS.tabla;
+    if (!this.bgAudio.src.includes(targetSrc)) {
+      this.bgAudio.src = targetSrc;
+    }
+    this.updateBgVolume();
+    const p = this.bgAudio.play();
+    if (p && typeof p.then === "function") {
+      p.then(() => {
+        this.bgUsingRealAudio = true;
+        this.updateBgVolume();
+      }).catch(() => {
+        this.bgUsingRealAudio = false;
+        this.updateBgVolume();
+      });
+    } else {
+      this.bgUsingRealAudio = true;
+    }
   }
 
   setMusicEnabled(enabled) {
     this.musicEnabled = enabled;
     if (!enabled) {
       this.stopFairuzSong();
-    }
-    if (this.musicGain && this.ctx) {
-      this.musicGain.gain.setTargetAtTime(
-        enabled ? 0.16 : 0.0,
-        this.ctx.currentTime,
-        0.08
-      );
-    }
-    if (enabled && this.unlocked) {
+      if (this.bgAudio) {
+        try {
+          this.bgAudio.pause();
+        } catch {
+          // Ignore
+        }
+      }
+    } else if (this.unlocked) {
       this.startMusicLoop();
     }
+    this.updateBgVolume();
   }
 
   setVoiceEnabled(enabled) {
@@ -395,6 +466,7 @@ class SoundEngine {
 
   stopFairuzSong() {
     this.fairuzLockUntil = 0;
+    this.isFairuzPlaying = false;
     if (this.fairuzFallbackTimer) {
       window.clearTimeout(this.fairuzFallbackTimer);
       this.fairuzFallbackTimer = null;
@@ -409,7 +481,7 @@ class SoundEngine {
         // Ignore
       }
     }
-    this.duckMusic(false);
+    this.updateBgVolume();
   }
 
   playFairuzSong(song, onEnded = null) {
@@ -420,9 +492,13 @@ class SoundEngine {
       if (endedFired) return;
       endedFired = true;
       this.fairuzLockUntil = 0;
-      this.duckMusic(false);
+      this.isFairuzPlaying = false;
+      this.updateBgVolume();
       onEnded?.();
     };
+
+    this.isFairuzPlaying = true;
+    this.updateBgVolume();
 
     let fallbackHandled = false;
     const runFallback = () => {
@@ -706,9 +782,11 @@ class SoundEngine {
   }
 
   startMusicLoop() {
+    this.startRealBgTrack();
     if (this.musicTimer) return;
-    // Warm Levantine Cafe Maqsum groove (~102 BPM, 146ms per 16th step)
+    // Fallback upbeat synth groove (~124 BPM, 121ms per step) only if real MP3 playback is unavailable
     this.musicTimer = window.setInterval(() => {
+      if (this.bgUsingRealAudio || this.isFairuzPlaying) return;
       if (!this.musicEnabled || !this.ctx || this.ctx.state !== "running") return;
       if (Date.now() < this.fairuzLockUntil) return;
 

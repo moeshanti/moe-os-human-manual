@@ -42,16 +42,16 @@ export default function OperatorModal({
     >
       <div className="dialog-header">
         <div>
-          <p className="dialog-eyebrow">OPERATOR CLEARANCE REGISTRY</p>
+          <p className="dialog-eyebrow">FRIENDS &amp; CREW</p>
           <h1 id="operator-modal-title" className="dialog-title">
-            {mode === "switch" ? "Switch or Add Operator" : "Register New Friend"}
+            {mode === "switch" ? "Switch or Add Friend" : "Add a New Friend"}
           </h1>
         </div>
         <button
           type="button"
           className="dialog-close-btn"
           onClick={() => dialogRef.current?.close()}
-          aria-label="Close operator dialog"
+          aria-label="Close friends dialog"
         >
           ✕
         </button>
@@ -63,7 +63,7 @@ export default function OperatorModal({
           className={`dialog-tab ${mode === "switch" ? "is-active" : ""}`}
           onClick={() => setMode("switch")}
         >
-          Operators ({operators.length})
+          Crew ({operators.length})
         </button>
         <button
           type="button"
@@ -121,7 +121,7 @@ export default function OperatorModal({
             id="new-op-name"
             type="text"
             className="text-input"
-            placeholder="e.g. Layla, Omar, Captain Coffee..."
+            placeholder="e.g. Layla, Omar, Yara..."
             maxLength={24}
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -129,7 +129,7 @@ export default function OperatorModal({
             required
           />
 
-          <div className="field-label">Pick Your Console Avatar</div>
+          <div className="field-label">Pick Your Avatar</div>
           <div className="avatar-picker-grid">
             {GUEST_AVATARS.map((av) => {
               const selected = avatarSrc === av.src;
@@ -175,7 +175,7 @@ export default function OperatorModal({
           </div>
 
           <button type="submit" className="cta-primary-btn">
-            <span>ACTIVATE OPERATOR PROFILE</span>
+            <span>JOIN THE CREW!</span>
           </button>
         </form>
       )}

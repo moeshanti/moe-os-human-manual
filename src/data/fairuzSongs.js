@@ -1,3 +1,6 @@
+const FAIRUZ_PORTRAIT =
+  "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/c5/72/f1/c572f1f4-f901-c94a-6aed-b416aedc8ce0/19UMGIM99965.rgb.jpg/400x400bb.jpg";
+
 export const FAIRUZ_SONGS = [
   {
     id: "kifak_inta",
@@ -30,6 +33,7 @@ export const FAIRUZ_SONGS = [
       "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/54/af/00/54af00c0-875f-a501-6780-1508a1874680/mzaf_14620649442740001080.plus.aac.p.m4a",
     artworkUrl:
       "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/20/1b/a7/201ba7cf-7c88-bdbf-a4bf-421910e8bb3f/13UAAIM00493.rgb.jpg/400x400bb.jpg",
+    portraitUrl: FAIRUZ_PORTRAIT,
     line: "Li Beirut in the air — Moe's shoulders just dropped three inches.",
   },
   {
@@ -41,6 +45,7 @@ export const FAIRUZ_SONGS = [
       "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d8/fa/56/d8fa56a3-aaab-3b50-57e9-46a359489b96/mzaf_2590943951049550490.plus.aac.p.m4a",
     artworkUrl:
       "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/37/47/1e/37471e8e-ac4d-20fc-4d13-6cb57deeb083/cover.jpg/400x400bb.jpg",
+    portraitUrl: FAIRUZ_PORTRAIT,
     line: "Nassam Alayna El Hawa! Instant cool breeze, stress deleted.",
   },
   {

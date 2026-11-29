@@ -577,7 +577,9 @@ export default function ThreeGameStage({
     const particles = [];
     const spawnParticles = (kind) => {
       const palette =
-        kind === "music"
+        kind === "flowers"
+          ? [0xf472b6, 0xfb7185, 0xfde047, 0xfbcfe8, 0x34d399]
+          : kind === "music"
           ? [0x10b981, 0x38bdf8, 0xfacc15, 0xf472b6]
           : kind === "hearts"
           ? [0xf43f5e, 0xfb7185, 0xfecdd3]
@@ -873,6 +875,16 @@ export default function ThreeGameStage({
         </div>
       )}
 
+      {overlayFx === "flowers" && burstText && (
+        <div key={`fl-${burstText.key}`} className="flower-shower-layer" aria-hidden="true">
+          {["🌸", "🌺", "🌼", "🌷", "💐", "🌸", "🌺", "🌼"].map((fl, i) => (
+            <span key={i} className={`shower-blossom b${i + 1}`}>
+              {fl}
+            </span>
+          ))}
+        </div>
+      )}
+
       {!webglFallback ? (
         <div ref={mountRef} className="three-canvas-mount" />
       ) : (
@@ -893,7 +905,7 @@ export default function ThreeGameStage({
             <span className="flower-float f6">🌺</span>
           </div>
           <img
-            src={activeFairuzSong.artworkUrl}
+            src={activeFairuzSong.portraitUrl || activeFairuzSong.artworkUrl}
             alt={`Fairuz — ${activeFairuzSong.title}`}
             className="fairuz-popup-art"
             width={64}

@@ -66,7 +66,7 @@ export function resolveAction(actionId, ctx) {
     close_friend: [
       `${name}, you show up 22 minutes late holding food like nothing happened. Legend.`,
       `${name}, you type "on my way" while literally still looking for your keys.`,
-      `I trust you with my life ${name}, just never with holding my fries.`,
+      `I trust you with my life ${name}, just never near that Black button.`,
     ],
     colleague: [
       `${name}, that "quick two-minute call" could have been a single emoji.`,
@@ -286,7 +286,7 @@ export function resolveAction(actionId, ctx) {
         burst: "FLOWERS! 🌸",
         speech: `Oh nice, ${name}! Fresh flowers and good vibes instantly reset the whole room.`,
         sfx: "food",
-        overlay: "sparkles",
+        overlay: "flowers",
         statKey: "food",
       };
     }
@@ -304,7 +304,7 @@ export function resolveAction(actionId, ctx) {
         burst: "BOUQUET!! 💐",
         speech: `A whole garden bouquet?! ${name}, okay that seriously just made my whole week!`,
         sfx: "gift",
-        overlay: "confetti",
+        overlay: "flowers",
         statKey: "food",
       };
     }
@@ -322,7 +322,7 @@ export function resolveAction(actionId, ctx) {
         burst: "JASMINE! 🌼",
         speech: `Midnight jasmine and wildflowers, ${name}?! All button crimes are officially forgiven!`,
         sfx: "food",
-        overlay: "confetti",
+        overlay: "flowers",
         statKey: "food",
       };
     }
@@ -385,6 +385,31 @@ export function resolveAction(actionId, ctx) {
     }
 
     case "love": {
+      const jokes = [
+        {
+          op: isHaloush ? `Wait Moe, quick joke before you push Black!` : `Wait, listen to this joke!`,
+          moe: isHaloush
+            ? `Ha ha ha! Haloush, why do your jokes get me every single time?! You could press Black twice and I'd still crack up!`
+            : `Ha ha! Okay ${name}, that joke actually got me!`,
+        },
+        {
+          op: `Why did my calendar get promoted? Because it had too many dates — unlike our uni finals schedule!`,
+          moe: `Pfft—okay ${name}, that was terrible and somehow I still laughed out loud!`,
+        },
+        {
+          op: `Wait: I promised myself zero wrong buttons today... so I brought a terrible joke instead!`,
+          moe: `Instant truce, ${name}! Good jokes unlock automatic VIP immunity!`,
+        },
+        {
+          op: `Guess what? Even my thermometer just smiled at that pun!`,
+          moe: `Haha stop! Mood just jumped straight past 90 degrees!`,
+        },
+        {
+          op: `Breaking news: Fairuz AND a bad pun walk into university together...`,
+          moe: `Zero notes, ${name}! Comedy plus Fairuz is an unbeatable combo!`,
+        },
+      ];
+      const chosen = pick(jokes, pressCount);
       return {
         comboId: "love",
         moodDelta: 20,
@@ -393,13 +418,9 @@ export function resolveAction(actionId, ctx) {
         beverageDelta: 0,
         moeExpr: "laugh",
         halaExpr: "laugh",
-        operatorSpeech: isHaloush
-          ? `Wait, I have a ridiculous joke for you, Moe!`
-          : `Wait, listen to this joke!`,
+        operatorSpeech: chosen.op,
         burst: "HAHAHA!",
-        speech: isHaloush
-          ? `Ha ha ha! Haloush, why do your jokes get me every single time?! You could press Black twice and I'd still crack up!`
-          : `Ha ha! Okay ${name}, that joke actually got me!`,
+        speech: chosen.moe,
         sfx: "laugh",
         overlay: "sparkles",
         statKey: "love",

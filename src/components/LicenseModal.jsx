@@ -17,9 +17,9 @@ export default function LicenseModal({ open, onClose, operator }) {
     >
       <div className="dialog-header">
         <div>
-          <p className="dialog-eyebrow">CERTIFICATION ISSUED • PAGES 14–16 CLEARANCE</p>
+          <p className="dialog-eyebrow">FRIENDSHIP AWARD • ALL PAGES UNLOCKED</p>
           <h1 id="license-modal-title" className="dialog-title">
-            Master Operator License
+            Best Friend License
           </h1>
         </div>
         <button
@@ -34,7 +34,7 @@ export default function LicenseModal({ open, onClose, operator }) {
 
       <article className="license-card">
         <div className="license-banner">
-          <span>MOE-OS™ EXECUTIVE CERTIFICATION</span>
+          <span>MOE&apos;S BUTTONS VIP PASS</span>
           <span>ID #{(operator?.id || "HALOUSH").slice(0, 8).toUpperCase()}</span>
         </div>
 
@@ -62,10 +62,10 @@ export default function LicenseModal({ open, onClose, operator }) {
             <div className="license-stamp">MOE APPROVED ✓</div>
             <h2 className="license-name">{operator?.name || "Haloush"}</h2>
             <p className="license-rank">
-              OFFICIAL CERTIFIED MOE-OS™ MASTER OPERATOR
+              OFFICIAL CERTIFIED MOE&apos;S BUTTONS PRO
             </p>
             <p className="license-tier">
-              Clearance: <strong>{operator?.clearance || rel.badge}</strong> ({rel.shortLabel})
+              Status: <strong>{operator?.clearance || rel.badge}</strong> ({rel.shortLabel})
             </p>
           </div>
         </div>
@@ -84,7 +84,7 @@ export default function LicenseModal({ open, onClose, operator }) {
             <strong>{operator?.laughs || 0}</strong>
           </div>
           <div className="license-stat">
-            <span>COFFEE SERVED</span>
+            <span>SONGS &amp; FAIRUZ</span>
             <strong>{operator?.beverages || 0}</strong>
           </div>
         </div>
