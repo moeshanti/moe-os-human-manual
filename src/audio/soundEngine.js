@@ -1,8 +1,8 @@
 /**
- * Studio Audio Engine v2.1.0
- * - Pre-rendered Neural Human Voice MP3s (Andrew = Moe male, Ava = Haloush female)
- * - Auto-ducking Lo-Fi Chill-Hop / Rhodes Electric Piano synth groove (zero 8-bit Pac-Man beeps)
- * - Clean mechanical tactile switch SFX
+ * Studio Audio Engine v2.2.0
+ * - Casual Male Voice (Brian) + Female Voice (Ava, "Haloosh") neural MP3s
+ * - Infectious 114 BPM Nu-Disco / Slap-Funk groove (zero 8-bit Pac-Man!)
+ * - Authentic Fairuz-inspired Levantine Oud & Strings morning interlude
  */
 
 const ROBOTIC_VOICE_DENYLIST = [
@@ -11,43 +11,42 @@ const ROBOTIC_VOICE_DENYLIST = [
   "trinoids", "whisper", "wobble", "zarvox", "espeak", "compact",
 ];
 
-// Lush jazz-pop Rhodes chord voicings (Hz)
-const LOFI_PROGRESSIONS = {
+// 114 BPM Nu-Disco / Funk chord + slap-bass progressions
+const FUNK_GROOVES = {
   happy: [
-    { bass: 87.31, chord: [174.61, 220.0, 261.63, 329.63, 392.0] },   // Fmaj9
-    { bass: 82.41, chord: [164.81, 196.0, 246.94, 293.66, 392.0] },   // Em7
-    { bass: 73.42, chord: [146.83, 174.61, 220.0, 261.63, 329.63] },  // Dm9
-    { bass: 65.41, chord: [130.81, 164.81, 196.0, 246.94, 293.66] },  // Cmaj9
+    // Dm9 -> G13 -> Cmaj9 -> A7#9
+    { bass: [73.42, 146.83, 73.42, 98.0], chord: [293.66, 349.23, 440.0, 523.25, 659.25] },
+    { bass: [98.0, 196.0, 98.0, 110.0], chord: [246.94, 329.63, 349.23, 440.0, 587.33] },
+    { bass: [65.41, 130.81, 65.41, 82.41], chord: [261.63, 329.63, 392.0, 493.88, 587.33] },
+    { bass: [55.0, 110.0, 98.0, 110.0], chord: [220.0, 277.18, 329.63, 392.0, 523.25] },
   ],
   love: [
-    { bass: 65.41, chord: [130.81, 164.81, 196.0, 246.94, 293.66] },  // Cmaj9
-    { bass: 110.0, chord: [220.0, 261.63, 329.63, 392.0, 493.88] },   // Am9
-    { bass: 87.31, chord: [174.61, 220.0, 261.63, 329.63, 392.0] },   // Fmaj9
-    { bass: 98.0, chord: [196.0, 246.94, 329.63, 349.23, 440.0] },    // G13
+    // Bright Cmaj9 -> Am9 -> Fmaj9 -> G13
+    { bass: [65.41, 130.81, 98.0, 130.81], chord: [261.63, 329.63, 392.0, 493.88] },
+    { bass: [110.0, 220.0, 164.81, 196.0], chord: [220.0, 261.63, 329.63, 493.88] },
+    { bass: [87.31, 174.61, 130.81, 146.83], chord: [174.61, 220.0, 261.63, 329.63] },
+    { bass: [98.0, 196.0, 146.83, 174.61], chord: [196.0, 246.94, 329.63, 440.0] },
   ],
   standby: [
-    { bass: 73.42, chord: [146.83, 174.61, 220.0, 261.63, 329.63] },  // Dm9
-    { bass: 98.0, chord: [196.0, 233.08, 293.66, 349.23, 440.0] },    // Gm9
-    { bass: 116.54, chord: [233.08, 293.66, 349.23, 440.0] },         // Bbmaj7
-    { bass: 110.0, chord: [220.0, 293.66, 329.63, 392.0] },           // A7sus4
+    // Smooth Stevie-style lounge funk
+    { bass: [73.42, 146.83, 110.0, 130.81], chord: [293.66, 349.23, 440.0, 523.25] },
+    { bass: [98.0, 196.0, 146.83, 174.61], chord: [293.66, 349.23, 466.16, 587.33] },
+    { bass: [116.54, 233.08, 174.61, 196.0], chord: [233.08, 293.66, 349.23, 440.0] },
+    { bass: [110.0, 220.0, 164.81, 196.0], chord: [220.0, 293.66, 329.63, 392.0] },
   ],
   overthink: [
-    { bass: 73.42, chord: [146.83, 174.61, 220.0, 261.63] },          // Dm7
-    { bass: 92.5, chord: [185.0, 220.0, 277.18, 329.63] },            // F#m7b5 mood
-    { bass: 87.31, chord: [174.61, 207.65, 261.63, 311.13] },         // Fm7
-    { bass: 65.41, chord: [130.81, 164.81, 196.0, 246.94] },          // Cmaj7
+    // Sneaky cool funk groove
+    { bass: [65.41, 130.81, 116.54, 98.0], chord: [261.63, 311.13, 392.0, 466.16] },
+    { bass: [87.31, 174.61, 155.56, 130.81], chord: [261.63, 311.13, 415.3, 523.25] },
   ],
   hungry: [
-    { bass: 82.41, chord: [164.81, 196.0, 246.94, 293.66] },
-    { bass: 73.42, chord: [146.83, 174.61, 220.0, 261.63] },
-    { bass: 69.3, chord: [138.59, 174.61, 207.65, 261.63] },
-    { bass: 65.41, chord: [130.81, 164.81, 196.0, 246.94] },
+    { bass: [82.41, 164.81, 146.83, 130.81], chord: [246.94, 293.66, 392.0, 493.88] },
+    { bass: [73.42, 146.83, 130.81, 110.0], chord: [220.0, 261.63, 329.63, 440.0] },
   ],
   rage: [
-    { bass: 65.41, chord: [130.81, 155.56, 196.0, 233.08, 293.66] },  // Cm9 smooth heist
-    { bass: 103.83, chord: [207.65, 261.63, 311.13, 392.0] },         // Abmaj7
-    { bass: 87.31, chord: [174.61, 207.65, 261.63, 311.13, 392.0] },  // Fm9
-    { bass: 98.0, chord: [196.0, 246.94, 311.13, 349.23] },           // G7#5
+    // Playful funky spy-chase bassline
+    { bass: [65.41, 130.81, 77.78, 98.0], chord: [261.63, 311.13, 392.0, 466.16] },
+    { bass: [103.83, 207.65, 98.0, 77.78], chord: [207.65, 261.63, 311.13, 392.0] },
   ],
 };
 
@@ -63,11 +62,11 @@ class SoundEngine {
     this.musicMood = "happy";
     this.musicTimer = null;
     this.stepIndex = 0;
+    this.fairuzLockUntil = 0;
 
     this.voices = [];
     this.speechToken = 0;
     this.activeAudio = null;
-    this.audioPool = new Map();
 
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       const refresh = () => {
@@ -90,35 +89,33 @@ class SoundEngine {
       this.ctx = new AudioCtx();
 
       this.master = this.ctx.createGain();
-      this.master.gain.value = 0.8;
+      this.master.gain.value = 0.85;
       this.master.connect(this.ctx.destination);
 
-      // Warm Lo-Fi Bus: Low-pass filter + subtle tape echo
       this.musicGain = this.ctx.createGain();
-      this.musicGain.gain.value = this.musicEnabled ? 0.14 : 0.0;
+      this.musicGain.gain.value = this.musicEnabled ? 0.16 : 0.0;
       this.musicGain.connect(this.master);
 
-      const warmthFilter = this.ctx.createBiquadFilter();
-      warmthFilter.type = "lowpass";
-      warmthFilter.frequency.value = 1450;
-      warmthFilter.Q.value = 0.6;
-      warmthFilter.connect(this.musicGain);
+      const warmth = this.ctx.createBiquadFilter();
+      warmth.type = "lowpass";
+      warmth.frequency.value = 3200;
+      warmth.connect(this.musicGain);
 
       const delay = this.ctx.createDelay();
-      delay.delayTime.value = 0.28;
+      delay.delayTime.value = 0.24;
       const delayFb = this.ctx.createGain();
-      delayFb.gain.value = 0.22;
+      delayFb.gain.value = 0.16;
       const delayWet = this.ctx.createGain();
-      delayWet.gain.value = 0.24;
+      delayWet.gain.value = 0.18;
 
       delay.connect(delayFb);
       delayFb.connect(delay);
       delay.connect(delayWet);
-      delayWet.connect(warmthFilter);
+      delayWet.connect(warmth);
 
       this.musicBus = this.ctx.createGain();
       this.musicBus.gain.value = 1.0;
-      this.musicBus.connect(warmthFilter);
+      this.musicBus.connect(warmth);
       this.musicBus.connect(delay);
     }
     if (this.ctx.state === "suspended") {
@@ -150,15 +147,15 @@ class SoundEngine {
 
   duckMusic(isSpeaking) {
     if (!this.musicGain || !this.ctx) return;
-    const target = !this.musicEnabled ? 0.0 : isSpeaking ? 0.045 : 0.14;
-    this.musicGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.12);
+    const target = !this.musicEnabled ? 0.0 : isSpeaking ? 0.055 : 0.16;
+    this.musicGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.1);
   }
 
   setMusicEnabled(enabled) {
     this.musicEnabled = enabled;
     if (this.musicGain && this.ctx) {
       this.musicGain.gain.setTargetAtTime(
-        enabled ? 0.14 : 0.0,
+        enabled ? 0.16 : 0.0,
         this.ctx.currentTime,
         0.08
       );
@@ -170,9 +167,7 @@ class SoundEngine {
 
   setVoiceEnabled(enabled) {
     this.voiceEnabled = enabled;
-    if (!enabled) {
-      this.stopSpeech();
-    }
+    if (!enabled) this.stopSpeech();
   }
 
   stopSpeech() {
@@ -223,10 +218,7 @@ class SoundEngine {
       audio.volume = 0.96;
 
       const p = audio.play();
-      if (p && typeof p.catch === "function") {
-        p.catch(() => done(false));
-      }
-      // Safety guard
+      if (p && typeof p.catch === "function") p.catch(() => done(false));
       window.setTimeout(() => done(true), 12000);
     });
   }
@@ -246,10 +238,9 @@ class SoundEngine {
     });
     if (!clean.length) return null;
 
-    const femaleHints = ["ava", "samantha", "serena", "karen", "moira", "tessa", "victoria", "allison", "zoe", "female"];
-    const maleHints = ["andrew", "daniel", "alex", "oliver", "aaron", "arthur", "tom", "david", "male"];
+    const femaleHints = ["ava", "samantha", "serena", "karen", "moira", "tessa", "victoria", "female"];
+    const maleHints = ["brian", "andrew", "daniel", "alex", "oliver", "aaron", "arthur", "male"];
     const hints = gender === "female" ? femaleHints : maleHints;
-
     for (const h of hints) {
       const match = clean.find((v) => v.name.toLowerCase().includes(h));
       if (match) return match;
@@ -267,7 +258,7 @@ class SoundEngine {
         const u = new SpeechSynthesisUtterance(text);
         const voice = this.pickNaturalVoice(gender);
         if (voice) u.voice = voice;
-        u.pitch = 1.0; // Never warp pitch artificially
+        u.pitch = 1.0;
         u.rate = 1.02;
         u.volume = 0.9;
         let done = false;
@@ -298,7 +289,6 @@ class SoundEngine {
     const token = this.speechToken;
     this.duckMusic(true);
 
-    // 1. Operator (Haloush / Guest) speaks first
     if (operatorLine) {
       onSpeakerChange?.("operator");
       let playedMp3 = false;
@@ -306,13 +296,13 @@ class SoundEngine {
         playedMp3 = await this.playAudioClip(`/assets/voices/op_${clipId}.mp3`, token);
       }
       if (!playedMp3 && token === this.speechToken) {
-        await this.speakBrowserFallback(operatorLine, operatorGender, token);
+        const spokenOp = operatorLine.replace(/Haloush/gi, "Haloosh");
+        await this.speakBrowserFallback(spokenOp, operatorGender, token);
       }
     }
 
     if (token !== this.speechToken) return;
 
-    // 2. Moe replies warmly in male neural voice
     if (moeLine) {
       onSpeakerChange?.("moe");
       let playedMp3 = false;
@@ -320,7 +310,8 @@ class SoundEngine {
         playedMp3 = await this.playAudioClip(`/assets/voices/moe_${clipId}.mp3`, token);
       }
       if (!playedMp3 && token === this.speechToken) {
-        await this.speakBrowserFallback(moeLine, "male", token);
+        const spokenMoe = moeLine.replace(/Haloush/gi, "Haloosh");
+        await this.speakBrowserFallback(spokenMoe, "male", token);
       }
     }
 
@@ -330,79 +321,180 @@ class SoundEngine {
     }
   }
 
-  // Warm Rhodes Electric Piano chord voice (sine + gentle 2nd harmonic)
-  playRhodesNote(freq, dur, vol = 0.12, delay = 0) {
+  // =============================================
+  // FAIRUZ MORNING TRIBUTE INTERLUDE (Oud + Strings)
+  // =============================================
+  playFairuzInterlude() {
     const ctx = this.ensureContext();
-    if (!ctx || !this.musicBus) return;
-    const now = ctx.currentTime + delay;
+    if (!ctx || !this.master) return;
+    this.fairuzLockUntil = Date.now() + 5400;
 
-    const osc1 = ctx.createOscillator();
-    const osc2 = ctx.createOscillator();
-    const g = ctx.createGain();
+    // Warm Hijaz/Bayati-inspired Levantine morning melody (D4=293.66, Eb4=311.13, F#4=369.99, G4=392, A4=440, Bb4=466.16, C5=523.25, D5=587.33)
+    const melody = [
+      { f: 440.0, t: 0.0, d: 0.45 },
+      { f: 466.16, t: 0.42, d: 0.35 },
+      { f: 440.0, t: 0.78, d: 0.35 },
+      { f: 392.0, t: 1.15, d: 0.48 },
+      { f: 369.99, t: 1.65, d: 0.45 },
+      { f: 392.0, t: 2.1, d: 0.32 },
+      { f: 440.0, t: 2.45, d: 0.65 },
 
-    osc1.type = "sine";
-    osc1.frequency.setValueAtTime(freq, now);
-    osc2.type = "triangle";
-    osc2.frequency.setValueAtTime(freq * 2, now);
+      { f: 523.25, t: 3.15, d: 0.38 },
+      { f: 466.16, t: 3.55, d: 0.35 },
+      { f: 440.0, t: 3.92, d: 0.38 },
+      { f: 392.0, t: 4.32, d: 0.35 },
+      { f: 369.99, t: 4.68, d: 0.4 },
+      { f: 311.13, t: 5.08, d: 0.32 },
+      { f: 293.66, t: 5.4, d: 0.9 },
+    ];
 
-    const g2 = ctx.createGain();
-    g2.gain.setValueAtTime(0.16, now);
-    g2.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+    const now = ctx.currentTime;
+    // Warm Drone String Pad (D3 + A3)
+    [146.83, 220.0].forEach((df) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(df, now);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.06, now + 0.5);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 6.2);
+      osc.connect(g);
+      g.connect(this.master);
+      osc.start(now);
+      osc.stop(now + 6.3);
+    });
 
-    g.gain.setValueAtTime(0.0001, now);
-    g.gain.linearRampToValueAtTime(vol, now + 0.035);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    // Plucked Oud + Singing String voice
+    melody.forEach((n) => {
+      const start = now + n.t;
+      const osc = ctx.createOscillator();
+      const flt = ctx.createBiquadFilter();
+      const g = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(n.f, start);
+      flt.type = "lowpass";
+      flt.frequency.setValueAtTime(2400, start);
+      flt.frequency.exponentialRampToValueAtTime(700, start + n.d);
 
-    osc1.connect(g);
-    osc2.connect(g2);
-    g2.connect(g);
-    g.connect(this.musicBus);
+      g.gain.setValueAtTime(0.0001, start);
+      g.gain.linearRampToValueAtTime(0.16, start + 0.025);
+      g.gain.exponentialRampToValueAtTime(0.0001, start + n.d);
 
-    osc1.start(now);
-    osc2.start(now);
-    osc1.stop(now + dur + 0.05);
-    osc2.stop(now + dur + 0.05);
+      osc.connect(flt);
+      flt.connect(g);
+      g.connect(this.master);
+      osc.start(start);
+      osc.stop(start + n.d + 0.05);
+    });
   }
 
-  playSubBass(freq, dur, vol = 0.24) {
+  // =============================================
+  // FUNKY SLAP-BASS + WAH-CLAV + DISCO-FUNK BEAT
+  // =============================================
+  playFunkBass(freq, dur = 0.22, vol = 0.25) {
     const ctx = this.ensureContext();
     if (!ctx || !this.musicBus) return;
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
+    const flt = ctx.createBiquadFilter();
     const g = ctx.createGain();
-    osc.type = "sine";
+
+    osc.type = "sawtooth";
     osc.frequency.setValueAtTime(freq, now);
-    g.gain.setValueAtTime(0.0001, now);
-    g.gain.linearRampToValueAtTime(vol, now + 0.04);
+
+    flt.type = "lowpass";
+    flt.Q.value = 3.2;
+    flt.frequency.setValueAtTime(1450, now);
+    flt.frequency.exponentialRampToValueAtTime(220, now + dur);
+
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(vol, now + 0.015);
     g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-    osc.connect(g);
+
+    osc.connect(flt);
+    flt.connect(g);
     g.connect(this.musicBus);
     osc.start(now);
-    osc.stop(now + dur + 0.04);
+    osc.stop(now + dur + 0.03);
   }
 
-  playSoftKick() {
+  playFunkStab(chord, dur = 0.14, vol = 0.065) {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.musicBus) return;
+    const now = ctx.currentTime;
+    chord.forEach((freq) => {
+      const osc = ctx.createOscillator();
+      const flt = ctx.createBiquadFilter();
+      const g = ctx.createGain();
+
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, now);
+
+      flt.type = "bandpass";
+      flt.Q.value = 1.8;
+      flt.frequency.setValueAtTime(900, now);
+      flt.frequency.exponentialRampToValueAtTime(2200, now + 0.05);
+      flt.frequency.exponentialRampToValueAtTime(700, now + dur);
+
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(vol, now + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+      osc.connect(flt);
+      flt.connect(g);
+      g.connect(this.musicBus);
+      osc.start(now);
+      osc.stop(now + dur + 0.03);
+    });
+  }
+
+  playDiscoKick() {
     const ctx = this.ensureContext();
     if (!ctx || !this.musicBus) return;
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
     osc.type = "sine";
-    osc.frequency.setValueAtTime(108, now);
-    osc.frequency.exponentialRampToValueAtTime(42, now + 0.14);
-    g.gain.setValueAtTime(0.28, now);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+    osc.frequency.setValueAtTime(132, now);
+    osc.frequency.exponentialRampToValueAtTime(46, now + 0.11);
+    g.gain.setValueAtTime(0.32, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
     osc.connect(g);
     g.connect(this.musicBus);
     osc.start(now);
-    osc.stop(now + 0.2);
+    osc.stop(now + 0.17);
   }
 
-  playBrushedHat(vol = 0.045) {
+  playFunkSnare() {
     const ctx = this.ensureContext();
     if (!ctx || !this.musicBus) return;
     const now = ctx.currentTime;
-    const sampleCount = Math.floor(ctx.sampleRate * 0.045);
+    const sampleCount = Math.floor(ctx.sampleRate * 0.09);
+    const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < sampleCount; i++) data[i] = Math.random() * 2 - 1;
+
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    const bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.value = 2100;
+    bp.Q.value = 0.8;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.14, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.085);
+    src.connect(bp);
+    bp.connect(g);
+    g.connect(this.musicBus);
+    src.start(now);
+  }
+
+  playFunkHat(open = false) {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.musicBus) return;
+    const now = ctx.currentTime;
+    const dur = open ? 0.11 : 0.035;
+    const sampleCount = Math.floor(ctx.sampleRate * dur);
     const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
     const data = buffer.getChannelData(0);
     for (let i = 0; i < sampleCount; i++) data[i] = Math.random() * 2 - 1;
@@ -411,31 +503,14 @@ class SoundEngine {
     src.buffer = buffer;
     const hp = ctx.createBiquadFilter();
     hp.type = "highpass";
-    hp.frequency.value = 6200;
+    hp.frequency.value = 7200;
     const g = ctx.createGain();
-    g.gain.setValueAtTime(vol, now);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.04);
+    g.gain.setValueAtTime(open ? 0.065 : 0.038, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
     src.connect(hp);
     hp.connect(g);
     g.connect(this.musicBus);
     src.start(now);
-  }
-
-  playSoftRim() {
-    const ctx = this.ensureContext();
-    if (!ctx || !this.musicBus) return;
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(760, now);
-    osc.frequency.exponentialRampToValueAtTime(340, now + 0.04);
-    g.gain.setValueAtTime(0.09, now);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
-    osc.connect(g);
-    g.connect(this.musicBus);
-    osc.start(now);
-    osc.stop(now + 0.06);
   }
 
   tone(freq, dur, type = "sine", vol = 0.18, delay = 0, slideTo = null) {
@@ -490,13 +565,16 @@ class SoundEngine {
       this.tone(980, 0.04, "sine", 0.1, 0, 520);
       return;
     }
-    // Deep warm custom mechanical switch thock
     this.tone(155, 0.06, "sine", 0.22, 0, 62);
     this.noiseBurst(0.025, 900, 0.055, 0);
   }
 
   playSfx(sfx) {
     if (!this.voiceEnabled) return;
+    if (sfx === "fairuz") {
+      this.playFairuzInterlude();
+      return;
+    }
     switch (sfx) {
       case "laugh":
       case "blue":
@@ -562,39 +640,34 @@ class SoundEngine {
 
   startMusicLoop() {
     if (this.musicTimer) return;
-    // 84 BPM 8th-note grid (~357ms per step, 8 steps per bar, 4 bars = 32 steps)
+    // 114 BPM 16th-note Funk-Pop / Nu-Disco groove (131ms per 16th note)
     this.musicTimer = window.setInterval(() => {
       if (!this.musicEnabled || !this.ctx || this.ctx.state !== "running") return;
+      if (Date.now() < this.fairuzLockUntil) return;
 
-      const prog = LOFI_PROGRESSIONS[this.musicMood] || LOFI_PROGRESSIONS.happy;
-      const stepInBar = this.stepIndex % 8;
-      const barIndex = Math.floor(this.stepIndex / 8) % prog.length;
-      const bar = prog[barIndex];
+      const prog = FUNK_GROOVES[this.musicMood] || FUNK_GROOVES.happy;
+      const step = this.stepIndex % 16;
+      const bar = Math.floor(this.stepIndex / 16) % prog.length;
+      const current = prog[bar];
       this.stepIndex += 1;
 
-      // Bar downbeat: warm Rhodes chord + sub-bass
-      if (stepInBar === 0) {
-        this.playSubBass(bar.bass, 2.4, 0.22);
-        bar.chord.forEach((freq, idx) =>
-          this.playRhodesNote(freq, 2.3, 0.085, idx * 0.025)
-        );
-        this.playSoftKick();
-      } else if (stepInBar === 3) {
-        this.playSoftKick();
-      } else if (stepInBar === 5) {
-        // Gentle syncopated Rhodes chord re-touch
-        bar.chord.slice(1, 4).forEach((freq, idx) =>
-          this.playRhodesNote(freq, 0.9, 0.055, idx * 0.02)
-        );
+      // Syncopated Slap-Funk Bassline
+      if (step === 0) this.playFunkBass(current.bass[0], 0.22, 0.24);
+      else if (step === 3) this.playFunkBass(current.bass[1], 0.14, 0.2);
+      else if (step === 6) this.playFunkBass(current.bass[2], 0.18, 0.22);
+      else if (step === 10) this.playFunkBass(current.bass[1], 0.14, 0.2);
+      else if (step === 14) this.playFunkBass(current.bass[3], 0.16, 0.22);
+
+      // Syncopated Funky Wah-Clav Chord Stabs
+      if (step === 2 || step === 7 || step === 10 || step === 13) {
+        this.playFunkStab(current.chord, step === 7 ? 0.22 : 0.12, 0.06);
       }
 
-      if (stepInBar === 2 || stepInBar === 6) {
-        this.playSoftRim();
-      }
-      if (stepInBar % 2 === 1) {
-        this.playBrushedHat(0.036);
-      }
-    }, 357);
+      // Disco-Funk Drums
+      if (step === 0 || step === 8 || step === 10) this.playDiscoKick();
+      if (step === 4 || step === 12) this.playFunkSnare();
+      if (step % 2 === 0) this.playFunkHat(step === 6 || step === 14);
+    }, 131);
   }
 }
 

@@ -49,22 +49,22 @@ export default function MoodTelemetry({
           emoji="💛"
           label="Patience"
           value={p}
-          lowHint="Send Love!"
-          color="#2563EB"
+          lowHint="Tell a Joke!"
+          color="#3B82F6"
         />
         <NeedBar
           emoji="🍔"
-          label="Snacks"
+          label="Foodie"
           value={h}
-          lowHint="Tap Food!"
-          color="#EA580C"
+          lowHint="Tap Snack!"
+          color="#FF5C00"
         />
         <NeedBar
-          emoji="☕"
-          label="Coffee"
+          emoji="🎵"
+          label="Vibes"
           value={b}
-          lowHint="Tap Coffee!"
-          color="#0D9488"
+          lowHint="Share Song!"
+          color="#10B981"
         />
       </div>
 

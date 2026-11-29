@@ -30,10 +30,10 @@ export const MANUAL_HARDWARE_SPEC = [
     warning: "ALT + DRINK replaces decaf with jet fuel.",
   },
   {
-    key: "FOOD / DRINK / LOVE / GIFT",
+    key: "SNACK / SONG / JOKE / BRIBE",
     code: "CARE-01..04",
-    behavior: "Restores Hunger, Beverage, Patience & Mood. SHIFT + GIFT clears Rage.",
-    warning: "Bribery is officially endorsed on Page 15.",
+    behavior: "Foodie snacks, Fairuz songs (SHIFT + SONG), jokes & shameless treats.",
+    warning: "Haloush loves jokes & Fairuz—instant mood rescue!",
   },
 ];
 

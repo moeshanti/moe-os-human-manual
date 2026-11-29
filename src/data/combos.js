@@ -17,14 +17,14 @@ export const DISCOVERABLE_COMBOS = [
   { id: "alt_blue", keys: "ALT + BLUE", title: "Friendly Roast Battle", category: "Combo", hint: "Tap ALT then BLUE.", secret: false },
   { id: "alt_white", keys: "ALT + WHITE", title: "2AM Deep Thinker", category: "Combo", hint: "Tap ALT then WHITE.", secret: false },
   { id: "alt_black", keys: "ALT + BLACK", title: "Left on Read", category: "Combo", hint: "Tap ALT then BLACK.", secret: false },
-  { id: "shift_food", keys: "SHIFT + FOOD", title: "5-Star Royal Feast", category: "Care Combo", hint: "Tap Orange SHIFT then FOOD.", secret: false },
-  { id: "alt_drink", keys: "ALT + COFFEE", title: "Oops, That Wasn't Decaf!", category: "Care Combo", hint: "Tap ALT then COFFEE.", secret: false },
-  { id: "alt_love", keys: "ALT + LOVE", title: "Dramatic Poetry Mode", category: "Care Combo", hint: "Tap ALT then LOVE.", secret: false },
-  { id: "shift_gift", keys: "SHIFT + BRIBE", title: "VIP Luxury Bribe", category: "Care Combo", hint: "Tap Orange SHIFT then BRIBE.", secret: false },
+  { id: "shift_food", keys: "SHIFT + SNACK", title: "5-Star Foodie Feast", category: "Foodie Combo", hint: "Tap Orange SHIFT then SNACK.", secret: false },
+  { id: "shift_drink", keys: "SHIFT + SONG", title: "Fairuz Morning Classic", category: "Music Combo", hint: "Tap Orange SHIFT then SONG for Fairuz!", secret: false },
+  { id: "alt_drink", keys: "ALT + SONG", title: "2AM Car Karaoke Chaos", category: "Music Combo", hint: "Tap ALT then SONG.", secret: false },
+  { id: "alt_love", keys: "ALT + JOKE", title: "Terrible Dad Joke Groan", category: "Joke Combo", hint: "Tap ALT then JOKE.", secret: false },
+  { id: "shift_gift", keys: "SHIFT + BRIBE", title: "VIP Luxury Treat", category: "Treat Combo", hint: "Tap Orange SHIFT then BRIBE.", secret: false },
   { id: "shift_alt", keys: "SHIFT + ALT", title: "Secret Cheat Code!", category: "Secret", hint: "Tap Orange SHIFT and then tap ALT!", secret: true },
   { id: "blue_5x", keys: "BLUE × 5 Fast", title: "Super Giggle Overdrive", category: "Secret", hint: "Tap BLUE five times super fast!", secret: true },
-  { id: "alt_food", keys: "ALT + FOOD", title: "3AM Shawarma Peace Treaty", category: "Secret", hint: "Tap ALT then FOOD.", secret: true },
-  { id: "shift_love", keys: "SHIFT + LOVE", title: "Uni Bestie Mega Hug", category: "Secret", hint: "Tap Orange SHIFT then LOVE.", secret: true },
+  { id: "alt_food", keys: "ALT + SNACK", title: "3AM Shawarma Peace Treaty", category: "Secret", hint: "Tap ALT then SNACK.", secret: true },
 ];
 
 export const KEY_COMBO_PREVIEW = {
@@ -32,10 +32,10 @@ export const KEY_COMBO_PREVIEW = {
     blue: { id: "shift_blue", label: "Max Hype!" },
     white: { id: "shift_white", label: "Overthink!" },
     black: { id: "shift_black", label: "Ice Age!" },
-    food: { id: "shift_food", label: "Royal Feast" },
-    drink: { id: "drink", label: "Iced Latte" },
-    love: { id: "shift_love", label: "Mega Hug" },
-    gift: { id: "shift_gift", label: "VIP Bribe" },
+    food: { id: "shift_food", label: "Feast!" },
+    drink: { id: "shift_drink", label: "Fairuz 🎶" },
+    love: { id: "shift_love", label: "Uni Joke!" },
+    gift: { id: "shift_gift", label: "VIP Treat" },
     alt: { id: "shift_alt", label: "Cheat Code" },
   },
   alt: {
@@ -43,9 +43,9 @@ export const KEY_COMBO_PREVIEW = {
     white: { id: "alt_white", label: "2AM Brain" },
     black: { id: "alt_black", label: "Read 7:04" },
     food: { id: "alt_food", label: "Shawarma!" },
-    drink: { id: "alt_drink", label: "NOT Decaf!" },
-    love: { id: "alt_love", label: "Love Poem" },
-    gift: { id: "gift", label: "Fancy Box" },
+    drink: { id: "alt_drink", label: "Karaoke!" },
+    love: { id: "alt_love", label: "Dad Joke!" },
+    gift: { id: "gift", label: "Snack Box" },
     shift: { id: "shift_alt", label: "Cheat Code" },
   },
 };
@@ -61,11 +61,11 @@ export function resolveAction(actionId, ctx) {
       `Okay ${name}, bold outfit today—looks like you dressed with your eyes closed. Still iconic though!`,
       `${name}, how have we known each other since university and you STILL ask "Did I push a wrong button?" right after pushing Black?!`,
       `Honestly ${name}, 87 percent of my gray hairs are from your "quick 5-minute" errands that take two hours.`,
-      `${name}, you have main-character energy and zero sense of direction. Love you for it though!`,
+      `${name}, you have main-character energy and zero sense of direction. Classic bestie move!`,
     ],
     close_friend: [
-      `${name}, you show up 22 minutes late holding iced coffee like nothing happened. Legend.`,
-      `${name}, you type "on my way" while literally still in the shower.`,
+      `${name}, you show up 22 minutes late holding food like nothing happened. Legend.`,
+      `${name}, you type "on my way" while literally still looking for your keys.`,
       `I trust you with my life ${name}, just never with holding my fries.`,
     ],
     colleague: [
@@ -81,18 +81,6 @@ export function resolveAction(actionId, ctx) {
 
   switch (actionId) {
     case "blue": {
-      const opLine = isHaloush
-        ? pick(["Blue button! Make Moe laugh!", "Alright, hitting the good button!"], pressCount)
-        : `Hitting the Blue button!`;
-      const moeLine = isHaloush
-        ? pick(
-            [
-              `Ha ha ha! Now we're talking, Haloush! Zero wrong buttons pushed today.`,
-              `Ooh, Haloush hits Blue and instantly fixes the whole mood!`,
-            ],
-            pressCount
-          )
-        : `Ha ha! Nice press, ${name}! That's the good button right there.`;
       return {
         comboId: "blue",
         moodDelta: 15,
@@ -101,10 +89,13 @@ export function resolveAction(actionId, ctx) {
         beverageDelta: -2,
         moeExpr: "laugh",
         halaExpr: "laugh",
-        guestBadge: "😂",
-        operatorSpeech: opLine,
+        operatorSpeech: isHaloush
+          ? pick(["Blue button! Make Moe laugh!", "Alright, hitting the good button!"], pressCount)
+          : `Hitting the Blue button!`,
         burst: pick(["HAHAHA!", "SO GOOD!", "YES!"], pressCount),
-        speech: moeLine,
+        speech: isHaloush
+          ? `Ha ha! Now we're talking, Haloush! Zero wrong buttons pushed today.`
+          : `Ha ha! Nice press, ${name}! That's the good button right there.`,
         sfx: "laugh",
         overlay: "sparkles",
         statKey: "laughs",
@@ -120,7 +111,6 @@ export function resolveAction(actionId, ctx) {
         beverageDelta: -1,
         moeExpr: "overthink",
         halaExpr: "smile",
-        guestBadge: "🙂",
         operatorSpeech: `Just pressing White—keeping things nice and chill.`,
         burst: "CHILL",
         speech: isHaloush
@@ -140,8 +130,6 @@ export function resolveAction(actionId, ctx) {
         beverageDelta: -2,
         moeExpr: "annoyed",
         halaExpr: "oops",
-        guestBadge: "😅",
-        halaBubble: "Oops!",
         operatorSpeech: isHaloush ? `Oops! My finger slipped onto Black!` : `Uh oh, I tapped Black!`,
         burst: pick(["FINE.", "OUCH!", "NOTED."], pressCount),
         speech: isHaloush
@@ -162,13 +150,11 @@ export function resolveAction(actionId, ctx) {
         beverageDelta: -5,
         moeExpr: "rage",
         halaExpr: "oops",
-        guestBadge: "😱",
-        halaBubble: "Uh oh!!",
         operatorSpeech: `Whoa okay—bad button, bad button! Let me fix it!`,
         burst: "STEAM!!",
         speech: isHaloush
-          ? `Hey! You HELD the Black button! Do NOT ask me "Are you mad?"—bring coffee or cash in a uni favor right now!`
-          : `Whoa too far, ${name}! Do NOT ask me if I'm mad—hit the red Panic button or bribe me!`,
+          ? `Hey! You HELD the Black button! Do NOT ask me "Are you mad?"—play Fairuz or cash in a uni favor right now!`
+          : `Whoa too far, ${name}! Do NOT ask me if I'm mad—hit FIX or share a good song!`,
         sfx: "rage",
         overlay: "rage",
         screenShake: true,
@@ -185,8 +171,6 @@ export function resolveAction(actionId, ctx) {
         beverageDelta: -3,
         moeExpr: "overthink",
         halaExpr: "oops",
-        guestBadge: "😬",
-        halaBubble: "Wrong button?!",
         operatorSpeech: `Wait... did I push a wrong button?!`,
         burst: "UH OH...",
         speech: isHaloush
@@ -207,10 +191,9 @@ export function resolveAction(actionId, ctx) {
         beverageDelta: -3,
         moeExpr: "laugh",
         halaExpr: "laugh",
-        guestBadge: "🤩",
         operatorSpeech: `Orange Shift plus Blue! Maximum hype!`,
         burst: "LET'S GO!!",
-        speech: `YES!! Maximum enthusiasm unlocked, ${name}! Get ready for legendary plans and three excited voice notes!`,
+        speech: `YES!! Maximum enthusiasm unlocked, ${name}! Get ready for legendary weekend plans and three excited voice notes!`,
         sfx: "super",
         overlay: "confetti",
         statKey: "laughs",
@@ -226,8 +209,6 @@ export function resolveAction(actionId, ctx) {
         beverageDelta: -2,
         moeExpr: "annoyed",
         halaExpr: "oops",
-        guestBadge: "🥶",
-        halaBubble: "So cold!",
         operatorSpeech: `Uh oh... why did he just put on sunglasses?!`,
         burst: "ICE AGE!",
         speech: `Thank you for your feedback, ${name}. Let's circle back next quarter. Warm regards.`,
@@ -247,7 +228,6 @@ export function resolveAction(actionId, ctx) {
         beverageDelta: -2,
         moeExpr: "laugh",
         halaExpr: "laugh",
-        guestBadge: "🔥",
         operatorSpeech: `Okay, hit me with your best roast!`,
         burst: "ROASTED!",
         speech: pick(pool, pressCount),
@@ -266,7 +246,6 @@ export function resolveAction(actionId, ctx) {
         beverageDelta: -3,
         moeExpr: "overthink",
         halaExpr: "smirk",
-        guestBadge: "🧠",
         operatorSpeech: `Wait, what's the 2 AM philosopher mode?`,
         burst: "2AM BRAIN",
         speech: `Wait, look at it from the other angle, ${name}... have you ever noticed doors are just horizontal walls?`,
@@ -285,8 +264,6 @@ export function resolveAction(actionId, ctx) {
         beverageDelta: -1,
         moeExpr: "annoyed",
         halaExpr: "oops",
-        guestBadge: "👀",
-        halaBubble: "Read?!",
         operatorSpeech: `Hey! Don't leave me on read!`,
         burst: "SEEN.",
         speech: `Seen at ${stamp}. Typing... and stopped typing. Think about what you did, ${name}!`,
@@ -299,16 +276,15 @@ export function resolveAction(actionId, ctx) {
     case "food": {
       return {
         comboId: "food",
-        moodDelta: 15,
+        moodDelta: 16,
         patienceDelta: 12,
-        hungerDelta: 45,
-        beverageDelta: -4,
+        hungerDelta: 48,
+        beverageDelta: -3,
         moeExpr: "happy",
         halaExpr: "sweet",
-        guestBadge: "😋",
-        operatorSpeech: `Here! Eat something before you get hangry!`,
-        burst: "YUM!!",
-        speech: `Oh thank goodness, ${name}! Turns out eighty percent of my mood swings are literally just hunger.`,
+        operatorSpeech: `Foodie emergency! Sending snacks before you get hangry!`,
+        burst: "FOODIE!!",
+        speech: `Oh thank goodness, ${name}! Turns out eighty percent of my mood swings are literally just snack cravings.`,
         sfx: "food",
         overlay: "sparkles",
         statKey: "food",
@@ -320,14 +296,13 @@ export function resolveAction(actionId, ctx) {
         comboId: "shift_food",
         moodDelta: 30,
         patienceDelta: 22,
-        hungerDelta: 70,
+        hungerDelta: 75,
         beverageDelta: 10,
         moeExpr: "laugh",
         halaExpr: "sweet",
-        guestBadge: "🍽️",
-        operatorSpeech: `Serving a five-star royal feast!`,
+        operatorSpeech: `Serving a five-star foodie feast!`,
         burst: "FEAST!!",
-        speech: `FIVE STAR ROYAL FEAST! ${name}, you just cured hunger and world peace at the exact same time!`,
+        speech: `FIVE STAR FOODIE FEAST! ${name}, you just cured hunger and world peace at the exact same time!`,
         sfx: "gift",
         overlay: "confetti",
         statKey: "food",
@@ -339,11 +314,10 @@ export function resolveAction(actionId, ctx) {
         comboId: "alt_food",
         moodDelta: 24,
         patienceDelta: 18,
-        hungerDelta: 60,
+        hungerDelta: 65,
         beverageDelta: -4,
         moeExpr: "laugh",
         halaExpr: "laugh",
-        guestBadge: "🌯",
         operatorSpeech: `3 AM shawarma and extra garlic fries coming right up!`,
         burst: "SHAWARMA!",
         speech: `Three AM shawarma and garlic fries, ${name}?! All button crimes are officially forgiven!`,
@@ -356,18 +330,38 @@ export function resolveAction(actionId, ctx) {
     case "drink": {
       return {
         comboId: "drink",
-        moodDelta: 15,
-        patienceDelta: 12,
+        moodDelta: 16,
+        patienceDelta: 14,
         hungerDelta: 0,
         beverageDelta: 48,
         moeExpr: "happy",
         halaExpr: "sweet",
-        guestBadge: "☕",
-        operatorSpeech: `Iced decaf coming right up!`,
-        burst: "SIPPP!",
-        speech: `Ahh, smooth iced decaf from ${name}! Now I'm back in business.`,
+        operatorSpeech: `Sharing a fire playlist track with you!`,
+        burst: "VIBE CHECK!",
+        speech: `Ooh, great song pick ${name}! You always know the exact track to boost the room!`,
         sfx: "drink",
-        overlay: "sparkles",
+        overlay: "music",
+        statKey: "beverages",
+      };
+    }
+
+    case "shift_drink": {
+      return {
+        comboId: "shift_drink",
+        moodDelta: 28,
+        patienceDelta: 26,
+        hungerDelta: 0,
+        beverageDelta: 65,
+        clearIceAge: true,
+        moeExpr: "laugh",
+        halaExpr: "sweet",
+        operatorSpeech: `Hold everything—putting on a Fairuz morning classic!`,
+        burst: "FAIRUZ 🎶",
+        speech: isHaloush
+          ? `Okay Haloush, Fairuz instantly melts any bad mood. Pure morning peace!`
+          : `Fairuz classic?! ${name}, you just unlocked ultimate chill!`,
+        sfx: "fairuz",
+        overlay: "music",
         statKey: "beverages",
       };
     }
@@ -375,16 +369,15 @@ export function resolveAction(actionId, ctx) {
     case "alt_drink": {
       return {
         comboId: "alt_drink",
-        moodDelta: 14,
-        patienceDelta: -4,
+        moodDelta: 18,
+        patienceDelta: 8,
         hungerDelta: -4,
-        beverageDelta: 65,
-        moeExpr: "overthink",
+        beverageDelta: 55,
+        moeExpr: "laugh",
         halaExpr: "laugh",
-        guestBadge: "⚡",
-        operatorSpeech: `Hehe... oops, I might have grabbed regular espresso!`,
-        burst: "NOT DECAF?!",
-        speech: `WAIT A SECOND—was that NOT decaf, ${name}?! I can hear Wi-Fi signals right now!`,
+        operatorSpeech: `Turning the speakers to 100—car karaoke time!`,
+        burst: "KARAOKE!!",
+        speech: `WAIT A SECOND, ${name.toUpperCase()}—nobody can hit those high notes at 2 AM, why are we screaming?!`,
         sfx: "caffeine",
         overlay: "caffeine",
         statKey: "beverages",
@@ -399,17 +392,16 @@ export function resolveAction(actionId, ctx) {
         hungerDelta: 0,
         beverageDelta: 0,
         moeExpr: "laugh",
-        halaExpr: "sweet",
-        guestBadge: "💖",
+        halaExpr: "laugh",
         operatorSpeech: isHaloush
-          ? `Aww, sending you some love, Moe! Don't be grumpy!`
-          : `Sending good vibes and appreciation!`,
-        burst: "AWWW!",
+          ? `Wait, I have a ridiculous joke for you, Moe!`
+          : `Wait, listen to this joke!`,
+        burst: "HAHAHA!",
         speech: isHaloush
-          ? `Aww Haloush! Honestly, you could press Black twice and I'd still smile right after this!`
-          : `Aww, smooth move ${name}! You're making it really hard not to grin.`,
-        sfx: "love",
-        overlay: "hearts",
+          ? `Ha ha ha! Haloush, why do your jokes get me every single time?! You could press Black twice and I'd still crack up!`
+          : `Ha ha! Okay ${name}, that joke actually got me!`,
+        sfx: "laugh",
+        overlay: "sparkles",
         statKey: "love",
       };
     }
@@ -417,18 +409,17 @@ export function resolveAction(actionId, ctx) {
     case "alt_love": {
       return {
         comboId: "alt_love",
-        moodDelta: 28,
-        patienceDelta: 25,
+        moodDelta: 24,
+        patienceDelta: 20,
         hungerDelta: 0,
         beverageDelta: 0,
         moeExpr: "laugh",
-        halaExpr: "sweet",
-        guestBadge: "💘",
-        operatorSpeech: `Time for over-the-top dramatic poetry!`,
-        burst: "POETIC!",
-        speech: `"Shall I compare ${name} to a summer's day? Thou art way funnier and never push Black on purpose!"`,
-        sfx: "love",
-        overlay: "hearts",
+        halaExpr: "laugh",
+        operatorSpeech: `Okay, brace yourself—worst dad joke of the year!`,
+        burst: "DAD JOKE!",
+        speech: `Ugh ${name}, why did I actually laugh at a dad joke?! That was so terrible it looped back to genius!`,
+        sfx: "laugh",
+        overlay: "confetti",
         statKey: "love",
       };
     }
@@ -436,18 +427,17 @@ export function resolveAction(actionId, ctx) {
     case "shift_love": {
       return {
         comboId: "shift_love",
-        moodDelta: 32,
+        moodDelta: 30,
         patienceDelta: 45,
         hungerDelta: 5,
         beverageDelta: 5,
         moeExpr: "laugh",
-        halaExpr: "sweet",
-        guestBadge: "🫂",
-        operatorSpeech: `Sending a massive Uni Bestie hug!`,
-        burst: "MEGA HUG!",
-        speech: `Bestie hug received, ${name}! Patience is back at one hundred percent and I'm smiling ear to ear!`,
-        sfx: "love",
-        overlay: "hearts",
+        halaExpr: "wink",
+        operatorSpeech: `Bringing up that legendary university inside joke!`,
+        burst: "INSIDE JOKE!",
+        speech: `No way ${name}—we agreed never to mention that uni story in public! Haha, mood completely restored!`,
+        sfx: "super",
+        overlay: "confetti",
         statKey: "love",
       };
     }
@@ -457,14 +447,13 @@ export function resolveAction(actionId, ctx) {
         comboId: "gift",
         moodDelta: 24,
         patienceDelta: 18,
-        hungerDelta: 5,
+        hungerDelta: 10,
         beverageDelta: 5,
         moeExpr: "laugh",
         halaExpr: "wink",
-        guestBadge: "🎁",
-        operatorSpeech: `Here's a little surprise bribe for you!`,
+        operatorSpeech: `Here's a little surprise treat for you!`,
         burst: "BRIBE!!",
-        speech: `A surprise gift from ${name}?! My favorite love language: shameless bribery!`,
+        speech: `A surprise treat from ${name}?! Shameless bribery works every single time!`,
         sfx: "gift",
         overlay: "gift",
         statKey: "gifts",
@@ -483,9 +472,8 @@ export function resolveAction(actionId, ctx) {
         clearIceAge: true,
         moeExpr: "laugh",
         halaExpr: "wink",
-        guestBadge: "👑",
-        operatorSpeech: `Deploying the VIP Luxury Bribe!`,
-        burst: "VIP BRIBE!",
+        operatorSpeech: `Deploying the VIP Luxury Snack Bribe!`,
+        burst: "VIP TREAT!",
         speech: wasBad
           ? `Boom! ${name}'s VIP Luxury Bribe wiped out the entire meltdown! Everything is golden!`
           : `VIP Luxury Bribe accepted, ${name}! Gold confetti and pure good vibes!`,
@@ -504,7 +492,6 @@ export function resolveAction(actionId, ctx) {
         beverageDelta: 10,
         moeExpr: "overthink",
         halaExpr: "wink",
-        guestBadge: "🕶️",
         operatorSpeech: `Wait—what happens if I press Shift AND Alt together?!`,
         burst: "CHEAT CODE!",
         speech: `Wait a second ${name}—how did you find the secret cheat code?! Who showed you Page 404?!`,
@@ -524,7 +511,6 @@ export function resolveAction(actionId, ctx) {
         clearIceAge: true,
         moeExpr: "laugh",
         halaExpr: "wink",
-        guestBadge: "🌟",
         operatorSpeech: `Blue Blue Blue Blue Blue!!`,
         burst: "100° SUPER!",
         speech: `Five Blue presses in a row?! One hundred degrees! ${name} just broke the happiness thermometer!`,
@@ -545,7 +531,6 @@ export function resolveAction(actionId, ctx) {
         clearIceAge: true,
         moeExpr: "happy",
         halaExpr: "sweet",
-        guestBadge: "🩺",
         operatorSpeech: `Hitting the emergency fix button! Cute baby photo deployed!`,
         burst: "FIXED!!",
         speech: `Okay, cute baby photo and a good joke worked, ${name}. Crisis officially over!`,

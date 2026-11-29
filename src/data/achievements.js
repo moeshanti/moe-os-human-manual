@@ -7,9 +7,9 @@ export const ACHIEVEMENTS = [
   },
   {
     id: "decaf_detective",
-    icon: "☕",
-    title: "Not Decaf Detective",
-    desc: "Serve Accidental Regular Caffeine (ALT + DRINK).",
+    icon: "🎤",
+    title: "2AM Karaoke Chaos",
+    desc: "Trigger Car Karaoke Chaos (ALT + SONG).",
   },
   {
     id: "corporate_defroster",
