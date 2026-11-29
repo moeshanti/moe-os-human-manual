@@ -1,7 +1,7 @@
 /**
  * Studio Audio Engine v2.3.2
- * - Warm Male Voice (Remy Multilingual) + Female Voice (Emma Multilingual) neural MP3s
- *   using native Arabic "هَلّوش" & "فَيروز" pronunciation cues inside English lines
+ * - Warm Male Voice (Andrew Multilingual upbeat) + Female Voice (Ava Multilingual warm grounded) neural MP3s
+ *   using native Arabic "هَلّوش" & natural "Fayrouz" pronunciation inside English lines
  * - Warm Arabic / Levantine Cafe Groove (Maqsum Darbuka + Oud + Qanun)
  * - Real Fairuz song preview playback + Fairuz Oud morning interlude fallback
  */
