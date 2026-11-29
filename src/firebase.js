@@ -58,11 +58,12 @@ export const DEFAULT_HALOUSH = {
 
 const SEED_CREW = [
   {
-    id: "crew-sami",
-    name: "Sami (Always Late)",
+    id: "crew-batrouz",
+    name: "Batrouz",
+    gender: "female",
     isHaloush: false,
     avatarType: "guest",
-    guestAvatar: "/assets/avatars/guest-m-brunette.png",
+    guestAvatar: "/assets/avatars/guest-f-brunette.png",
     relationship: "close_friend",
     clearance: "CREW CHALLENGER",
     unlockedCombos: ["blue", "black_tap", "shift_white", "drink"],
@@ -81,11 +82,12 @@ const SEED_CREW = [
     totalPresses: 38,
   },
   {
-    id: "crew-nour",
-    name: "Nour (The Fry Stealer)",
+    id: "crew-kato",
+    name: "Kato",
+    gender: "female",
     isHaloush: false,
     avatarType: "guest",
-    guestAvatar: "/assets/avatars/guest-f-brunette.png",
+    guestAvatar: "/assets/avatars/guest-f-blonde.png",
     relationship: "inner_circle",
     clearance: "CREW CHALLENGER",
     unlockedCombos: ["blue", "food", "shift_food", "gift", "shift_gift"],
@@ -144,7 +146,21 @@ export function readLocalOperators() {
     if (!parsed.some((o) => o.id === "haloush")) {
       parsed.unshift(DEFAULT_HALOUSH);
     }
-    return parsed;
+    // Upgrade legacy placeholder crew (Sami/Nour) -> Batrouz & Kato
+    let migrated = parsed.filter(
+      (o) => o.id !== "crew-sami" && o.id !== "crew-nour"
+    );
+    let changed = migrated.length !== parsed.length;
+    for (const seed of SEED_CREW) {
+      if (!migrated.some((o) => o.id === seed.id)) {
+        migrated.push(seed);
+        changed = true;
+      }
+    }
+    if (changed) {
+      localStorage.setItem(STORAGE_OPERATORS_KEY, JSON.stringify(migrated));
+    }
+    return migrated;
   } catch {
     return [DEFAULT_HALOUSH, ...SEED_CREW];
   }
@@ -280,7 +296,18 @@ export function subscribeLeaderboard(callback) {
       (snap) => {
         const list = [];
         snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
-        if (list.length > 0) callback(list);
+        if (list.length > 0) {
+          const mergedMap = new Map();
+          for (const op of readLocalOperators()) mergedMap.set(op.id, op);
+          for (const op of list) {
+            if (op.id === "crew-sami" || op.id === "crew-nour") continue;
+            const existing = mergedMap.get(op.id);
+            if (!existing || (op.totalPresses || 0) >= (existing.totalPresses || 0)) {
+              mergedMap.set(op.id, { ...DEFAULT_HALOUSH, ...op, isHaloush: op.id === "haloush" });
+            }
+          }
+          callback(Array.from(mergedMap.values()));
+        }
       },
       () => callback(readLocalOperators())
     );

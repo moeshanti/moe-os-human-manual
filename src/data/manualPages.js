@@ -1,82 +1,102 @@
-export const MANUAL_HARDWARE_SPEC = [
+export const MANUAL_ROWS = [
   {
-    key: "BLUE",
-    code: "KEY-01 // COBALT",
-    behavior: "Peak Charm, Humor & Good Vibes (+14 Mood)",
-    warning: "Rapidly tapping 5× triggers unauthorized SUPER MODE.",
+    id: "blue",
+    buttons: [{ id: "blue", emoji: "💙", label: "BLUE" }],
+    nickname: "Good Vibes Button",
+    whatHappens: "Instant big grin, warm energy, and effortless laughs.",
+    tip: "Haloush gets extra charm points here. Zero wrong moves!",
   },
   {
-    key: "WHITE",
-    code: "KEY-02 // CERAMIC",
-    behavior: "Diplomatic Standby & Polite Nodding (+3 Mood)",
-    warning: "NEVER combine with Orange SHIFT unless ready for a 4-paragraph audit.",
+    id: "white",
+    buttons: [{ id: "white", emoji: "🤍", label: "WHITE" }],
+    nickname: "Chill Mode Button",
+    whatHappens: "Calm nods and relaxed answers. Unless...",
+    tip: "Do NOT touch Orange SHIFT before tapping WHITE — unless you want a 4-page overthinking essay!",
   },
   {
-    key: "BLACK",
-    code: "KEY-03 // OBSIDIAN",
-    behavior: 'Tap = "Fine." / "Noted." (-24 Mood). Hold 1.8s = THERMAL MELTDOWN.',
-    warning: "Asking 'Are you mad?' after pressing BLACK voids warranty.",
+    id: "black",
+    buttons: [{ id: "black", emoji: "🖤", label: "BLACK" }],
+    nickname: "No-Filter Button",
+    whatHappens:
+      'Quick tap gives "Fine." Keep holding BLACK until the red circle fills up for full steam!',
+    tip: 'Never ask "Did I push a wrong button?" right after pressing Black. Just hit FIX or play Fairuz!',
   },
   {
-    key: "ORANGE SHIFT",
-    code: "MOD-A // SAFETY ORANGE",
-    behavior: "Latches combo multiplier onto any next primary or care key.",
-    warning: "SHIFT + WHITE is the infamous Haloush Incident.",
+    id: "shift",
+    buttons: [{ id: "shift", emoji: "⚡", label: "SHIFT" }],
+    nickname: "Chaos Booster",
+    whatHappens: "Glows orange, then upgrades your very next button press into a combo!",
+    tip: "Try SHIFT + SONG to open the Fairuz 5-song Jukebox, or SHIFT + WHITE for the inside joke!",
   },
   {
-    key: "ALT",
-    code: "MOD-B // GRAPHITE",
-    behavior: "Unlocks Roast Mode, Philosopher, Silent Treatment & Regular Caffeine.",
-    warning: "ALT + DRINK replaces decaf with jet fuel.",
+    id: "alt",
+    buttons: [{ id: "alt", emoji: "✨", label: "ALT" }],
+    nickname: "Late-Night Mode",
+    whatHappens: "Unlocks cheeky roasts, 2 AM shower thoughts, and shameless 3 AM shawarma cravings.",
+    tip: "Rumors say tapping SHIFT + ALT unlocks a hidden secret.",
   },
   {
-    key: "SNACK / SONG / JOKE / BRIBE",
-    code: "CARE-01..04",
-    behavior: "Foodie snacks, Fairuz songs (SHIFT + SONG), jokes & shameless treats.",
-    warning: "Haloush loves jokes & Fairuz—instant mood rescue!",
-  },
-];
-
-export const MANUAL_TROUBLESHOOTING = [
-  {
-    symptom: `Operator asks: "Did I push a wrong button?"`,
-    cause: "Accidental activation of Orange SHIFT + WHITE.",
-    fix: "Do NOT panic. Administer DRINK + BLUE, or deploy a shameless GIFT.",
-  },
-  {
-    symptom: `Reply contains only "Noted." or "Fine."`,
-    cause: "Unlicensed contact with the BLACK button.",
-    fix: "Avoid follow-up interrogation. Wait 3s or tap LOVE / SHIFT + GIFT.",
-  },
-  {
-    symptom: "Steam erupting beside ears + screen shaking",
-    cause: "1.8-second BLACK hold or critical Beverage deprivation.",
-    fix: "Use corner recessed RESET pinhole or VIP Luxury Bribe (SHIFT + GIFT).",
-  },
-  {
-    symptom: "Unit suddenly speaking in Q4 corporate buzzwords",
-    cause: "Corporate Ice Age (SHIFT + BLACK) triggered.",
-    fix: "Deploy SHIFT + GIFT to melt frost and remove dark sunglasses.",
+    id: "care",
+    buttons: [
+      { id: "snack", emoji: "🍔", label: "SNACK" },
+      { id: "song", emoji: "🎵", label: "SONG" },
+      { id: "joke", emoji: "😂", label: "JOKE" },
+      { id: "bribe", emoji: "🎁", label: "BRIBE" },
+    ],
+    nickname: "Friendship Rescue Row",
+    whatHappens: "Foodie cravings, Fairuz morning classics, cheesy jokes, and shameless treats.",
+    tip: "Tap SONG anytime to spin up a real Fairuz preview with blooming flowers!",
   },
 ];
 
-export const REDACTED_SNIPPETS = [
+export const TROUBLESHOOTING = [
   {
-    page: "PAGES 17–88",
-    title: "Exact Formula for Deciding Where to Eat Dinner",
-    secret:
-      "CONFIDENTIAL: Saying 'I don't mind, you pick' adds +12 minutes of menu scrolling per round. Say 'Shawarma' or 'Sushi' within 4 seconds to earn +25 Mood.",
+    symptom: 'Moe suddenly says "I am fine." and raises an eyebrow',
+    buttons: [
+      { id: "shift", emoji: "⚡", label: "SHIFT" },
+      { id: "white", emoji: "🤍", label: "WHITE" },
+    ],
+    cause: "Somebody definitely pressed Orange SHIFT + WHITE by mistake!",
+    fixButtons: [
+      { id: "joke", emoji: "😂", label: "JOKE" },
+      { id: "fix", emoji: "🚨", label: "FIX" },
+    ],
+    fixText: "Drop a cheesy joke, hit 🚨 FIX, or open the Fairuz Jukebox in Favors.",
   },
   {
-    page: "PAGES 89–214",
-    title: "Why 'Quick 5-Minute Errands' Take 75 Minutes",
-    secret:
-      "CLASSIFIED: Hardware clock multiplies any friend's 'I'm 5 minutes away' estimate by 4.3× and converts it directly into coffee stops.",
+    symptom: "Steam coming out of Moe's ears!",
+    buttons: [{ id: "black", emoji: "🖤", label: "BLACK" }],
+    cause: "Someone kept holding BLACK until the red ring filled up — or forgot snacks!",
+    fixButtons: [
+      { id: "snack", emoji: "🍔", label: "SNACK" },
+      { id: "song", emoji: "🎵", label: "SONG" },
+    ],
+    fixText: "Send SNACK immediately and play a Fairuz song to melt the steam away.",
   },
   {
-    page: "PAGES 215–412",
-    title: "Emergency Override Codes & Page 404 Backdoor",
-    secret:
-      "TOP SECRET: Combine ORANGE SHIFT + ALT for Root Developer Override, or press BLUE five times consecutively to detonate Super Charm Overdrive.",
+    symptom: "Hangry grumbling at full volume",
+    buttons: [{ id: "snack", emoji: "🍔", label: "SNACK" }],
+    cause: "80% of Moe's mood swings are literally just snack cravings in disguise.",
+    fixButtons: [
+      { id: "shift", emoji: "⚡", label: "SHIFT" },
+      { id: "snack", emoji: "🍔", label: "SNACK" },
+    ],
+    fixText: "Serve a 5-Star Foodie Feast or ALT + SNACK (3 AM shawarma & garlic fries).",
+  },
+];
+
+export const REDACTED_PAGES = [
+  { page: "Page 42", title: "How Long Moe Actually Thinks About a Single Text", locked: true },
+  { page: "Page 108", title: "Why Saying 'Fine' Never Actually Means Fine", locked: true },
+  { page: "Page 219", title: "Emergency Shawarma & Garlic Fries Protocol", locked: true },
+  {
+    page: "Page 404",
+    title: "Secret Cheat Code — How to Unlock Cosmic Peace",
+    locked: false,
+    clueButtons: [
+      { id: "shift", emoji: "⚡", label: "SHIFT" },
+      { id: "alt", emoji: "✨", label: "ALT" },
+    ],
+    clue: "Tap Orange SHIFT and ✨ ALT together on the 3D keyboard!",
   },
 ];

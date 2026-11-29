@@ -10,7 +10,7 @@ export const DISCOVERABLE_COMBOS = [
   { id: "blue", keys: "BLUE", title: "Make Moe Laugh", category: "Main Keys", hint: "Tap the 3D Blue key.", secret: false },
   { id: "white", keys: "WHITE", title: "Play It Cool", category: "Main Keys", hint: "Tap the 3D White key.", secret: false },
   { id: "black_tap", keys: "BLACK (Tap)", title: "Dry 'Fine.' Reply", category: "Main Keys", hint: "Quickly tap the 3D Black key.", secret: false },
-  { id: "black_hold", keys: "BLACK (Hold 1.6s)", title: "Full Steam Meltdown", category: "Main Keys", hint: "Press and hold the 3D Black key.", secret: false },
+  { id: "black_hold", keys: "BLACK (Keep Holding)", title: "Full Steam Meltdown", category: "Main Keys", hint: "Keep holding the Black button until the red circle fills up.", secret: false },
   { id: "shift_white", keys: "SHIFT + WHITE", title: "Did I Push a Wrong Button?!", category: "Inside Joke", hint: "Tap Orange SHIFT then WHITE!", secret: false },
   { id: "shift_blue", keys: "SHIFT + BLUE", title: "Maximum Hype Mode", category: "Combo", hint: "Tap Orange SHIFT then BLUE.", secret: false },
   { id: "shift_black", keys: "SHIFT + BLACK", title: "Corporate Ice Age", category: "Combo", hint: "Tap Orange SHIFT then BLACK.", secret: false },

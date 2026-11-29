@@ -1,62 +1,87 @@
 import React, { useState } from "react";
 import { APP_VERSION } from "../config/version";
 import {
-  MANUAL_HARDWARE_SPEC,
-  MANUAL_TROUBLESHOOTING,
-  REDACTED_SNIPPETS,
+  MANUAL_ROWS,
+  REDACTED_PAGES,
+  TROUBLESHOOTING,
 } from "../data/manualPages";
 import SpriteAvatar from "./SpriteAvatar";
 
-export default function ManualView() {
-  const [revealed, setRevealed] = useState({});
+function ButtonBadge({ btn }) {
+  return (
+    <span className={`manual-key-pill pill-${btn.id}`}>
+      <span aria-hidden="true">{btn.emoji}</span>
+      <span>{btn.label}</span>
+    </span>
+  );
+}
 
-  const toggleReveal = (page) => {
-    setRevealed((prev) => ({ ...prev, [page]: !prev[page] }));
-  };
+function ButtonSequence({ buttons }) {
+  return (
+    <span className="manual-btn-seq">
+      {buttons.map((b, i) => (
+        <React.Fragment key={`${b.id}-${i}`}>
+          {i > 0 && <span className="manual-plus">+</span>}
+          <ButtonBadge btn={b} />
+        </React.Fragment>
+      ))}
+    </span>
+  );
+}
+
+export default function ManualView() {
+  const [peek404, setPeek404] = useState(false);
 
   return (
-    <article className="panel-card manual-view" aria-label="Leaked Pages 14 to 16 of MOE-OS Manual">
-      <header className="manual-cover-strip">
+    <article className="manual-doc">
+      <header className="manual-cover">
         <SpriteAvatar
           kind="moe"
-          expression="overthink"
-          ringColor="#FF5C00"
-          size="sm"
-          alt="Moe Manual Stamp"
+          expression="happy"
+          size="md"
+          alt="Moe smirk portrait"
         />
-        <div className="manual-header-meta">
-          <div className="manual-classification">
-            THE UNOFFICIAL FRIEND MANUAL • PAGES 14–16 OF 412
-          </div>
-          <h2 className="panel-title">
-            Moe&apos;s Buttons — Official Joke Guide
+        <div className="manual-cover-text">
+          <div className="manual-stamp">LEAKED JOKE GUIDE • PAGES 14–16</div>
+          <h2>
+            MOE&apos;S BUTTONS
+            <br />
+            Official Friendship Field Guide
           </h2>
-          <p className="manual-subtitle">
-            Leaked right after Haloush asked:{" "}
+          <p>
+            Prepared exclusively after Hallouche innocently asked:{" "}
             <em>&ldquo;Did I push a wrong button?&rdquo;</em>
           </p>
         </div>
       </header>
 
-      <section className="manual-section">
-        <h3>Page 14 — Hardware Switch Schematic</h3>
-        <div className="manual-table-wrap" tabIndex={0} role="region" aria-label="Hardware switch specification table">
+      <section className="manual-page">
+        <h3>Page 14 — Every Button Explained (Simply!)</h3>
+        <div className="manual-table-wrap">
           <table className="manual-table">
             <thead>
               <tr>
-                <th>Key</th>
-                <th>Code</th>
-                <th>Nominal Behavior</th>
-                <th>Manufacturer Warning</th>
+                <th>Button</th>
+                <th>Nickname</th>
+                <th>What Happens</th>
+                <th>Best Tip</th>
               </tr>
             </thead>
             <tbody>
-              {MANUAL_HARDWARE_SPEC.map((row) => (
-                <tr key={row.key}>
-                  <td><strong>{row.key}</strong></td>
-                  <td><code>{row.code}</code></td>
-                  <td>{row.behavior}</td>
-                  <td>{row.warning}</td>
+              {MANUAL_ROWS.map((row) => (
+                <tr key={row.id}>
+                  <td>
+                    <div className="manual-btn-grid">
+                      {row.buttons.map((btn) => (
+                        <ButtonBadge key={btn.id} btn={btn} />
+                      ))}
+                    </div>
+                  </td>
+                  <td>
+                    <strong>{row.nickname}</strong>
+                  </td>
+                  <td>{row.whatHappens}</td>
+                  <td>{row.tip}</td>
                 </tr>
               ))}
             </tbody>
@@ -64,54 +89,69 @@ export default function ManualView() {
         </div>
       </section>
 
-      <section className="manual-section">
-        <h3>Page 15 — Field Troubleshooting Protocol</h3>
-        <div className="troubleshoot-list">
-          {MANUAL_TROUBLESHOOTING.map((item) => (
-            <div key={item.symptom} className="troubleshoot-card">
-              <div className="ts-symptom">SYMPTOM: {item.symptom}</div>
-              <div className="ts-cause">
-                <strong>Root Cause:</strong> {item.cause}
+      <section className="manual-page">
+        <h3>Page 15 — Quick Rescue Guide</h3>
+        <div className="troubleshooting-grid">
+          {TROUBLESHOOTING.map((item) => (
+            <div key={item.symptom} className="ts-card">
+              <div className="ts-symptom">
+                <span>🚨 {item.symptom}</span>
+                <ButtonSequence buttons={item.buttons} />
               </div>
-              <div className="ts-fix">
-                <strong>Approved Fix:</strong> {item.fix}
+              <div className="ts-line">
+                <strong>What happened:</strong> {item.cause}
+              </div>
+              <div className="ts-line">
+                <strong>Easy fix:</strong>{" "}
+                <ButtonSequence buttons={item.fixButtons} />{" "}
+                <span className="ts-fix-text">{item.fixText}</span>
               </div>
             </div>
           ))}
         </div>
       </section>
 
-      <section className="manual-section">
-        <h3>Page 16 — Leaked [REDACTED] Index (Pages 17–412)</h3>
-        <p className="manual-hint">
-          Tap any classified blacked-out bar below to temporarily declassify it.
+      <section className="manual-page">
+        <h3>Page 16 — Top Secret Bonus Pages</h3>
+        <p className="manual-note">
+          The rest of the 412 pages are top secret — except one leaked cheat page below:
         </p>
         <div className="redacted-list">
-          {REDACTED_SNIPPETS.map((r) => {
-            const isOpen = Boolean(revealed[r.page]);
-            return (
-              <div key={r.page} className="redacted-card">
-                <div className="redacted-top">
+          {REDACTED_PAGES.map((r) => (
+            <div key={r.page} className="redacted-item">
+              <div className="redacted-head">
+                <div>
                   <span className="redacted-page">{r.page}</span>
                   <strong>{r.title}</strong>
                 </div>
                 <button
                   type="button"
-                  className={`redacted-bar ${isOpen ? "is-revealed" : ""}`}
-                  onClick={() => toggleReveal(r.page)}
-                  aria-expanded={isOpen}
+                  className="ghost-btn"
+                  onClick={() => (!r.locked ? setPeek404((v) => !v) : null)}
+                  disabled={r.locked}
                 >
-                  {isOpen ? r.secret : "████████████ [REDACTED — TAP TO DECLASSIFY] ████████████"}
+                  {r.locked ? "🔒 Top Secret" : peek404 ? "Hide Clue" : "Peek Clue"}
                 </button>
               </div>
-            );
-          })}
+              {!r.locked && peek404 && (
+                <div className="clue-reveal">
+                  <ButtonSequence buttons={r.clueButtons} />{" "}
+                  <span>{r.clue}</span>
+                </div>
+              )}
+              {r.locked && (
+                <div className="redacted-bar" aria-hidden="true">
+                  ██████████████████████████████████████
+                </div>
+              )}
+            </div>
+          ))}
         </div>
       </section>
 
       <footer className="manual-footer">
-        <span>DOC-ID: MOE-412-HALOUSH-REV</span>
-        <span>APP_VERSION v{APP_VERSION}</span>
+        <span>Official Hallouche Leak Edition</span>
+        <span>v{APP_VERSION}</span>
       </footer>
     </article>
   );

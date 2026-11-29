@@ -76,7 +76,7 @@ export default function HardwareDeck({
           </span>
         ) : (
           <span>
-            🎛️ <strong>CONSOLE READY</strong> — Tap a key, hold <code>BLACK</code> 1.8s, or arm <code>SHIFT</code> / <code>ALT</code>
+            🎛️ <strong>CONSOLE READY</strong> — Tap a key, hold <code>BLACK</code> until the red ring fills, or arm <code>SHIFT</code> / <code>ALT</code>
           </span>
         )}
       </div>

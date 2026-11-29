@@ -173,6 +173,9 @@ export default function ThreeGameStage({
   operatorSpeech,
   moeSpeech,
   burstText,
+  activeFairuzSong,
+  onCloseFairuzSong,
+  onOpenFairuzJukebox,
   onTriggerKey,
   onToggleModifier,
   onReset,
@@ -869,6 +872,52 @@ export default function ThreeGameStage({
         <div className="webgl-fallback-stage">
           <img src={moeSrc} alt="Moe" />
           <img src={halaSrc} alt={activeOperator?.name || "Haloush"} />
+        </div>
+      )}
+
+      {activeFairuzSong && (
+        <div className="fairuz-stage-popup" role="region" aria-label="Fairuz Now Playing">
+          <div className="fairuz-flowers-ring" aria-hidden="true">
+            <span className="flower-float f1">🌸</span>
+            <span className="flower-float f2">🌺</span>
+            <span className="flower-float f3">🌼</span>
+            <span className="flower-float f4">🌷</span>
+            <span className="flower-float f5">🌸</span>
+            <span className="flower-float f6">🌺</span>
+          </div>
+          <img
+            src={activeFairuzSong.artworkUrl}
+            alt={`Fairuz — ${activeFairuzSong.title}`}
+            className="fairuz-popup-art"
+            width={64}
+            height={64}
+          />
+          <div className="fairuz-popup-body">
+            <div className="fairuz-popup-badge">
+              <span>🌸 Now Playing • Fairuz</span>
+              <VoiceBars />
+            </div>
+            <strong className="fairuz-popup-title">
+              {activeFairuzSong.title} • {activeFairuzSong.arabic}
+            </strong>
+            <div className="fairuz-popup-actions">
+              <button
+                type="button"
+                className="fairuz-mini-btn"
+                onClick={() => onOpenFairuzJukebox?.()}
+              >
+                🎶 Pick Song (5)
+              </button>
+              <button
+                type="button"
+                className="fairuz-close-btn"
+                onClick={() => onCloseFairuzSong?.()}
+                aria-label="Stop Fairuz song"
+              >
+                ✕
+              </button>
+            </div>
+          </div>
         </div>
       )}
 

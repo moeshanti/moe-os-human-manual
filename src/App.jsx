@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { soundEngine } from "./audio/soundEngine";
 import CombosDrawer from "./components/CombosDrawer";
+import FairuzJukeboxModal from "./components/FairuzJukeboxModal";
 import FavorsPanel from "./components/FavorsPanel";
 import LeaderboardView from "./components/LeaderboardView";
 import LevelHud from "./components/LevelHud";
@@ -16,6 +17,7 @@ import UpdateBanner from "./components/UpdateBanner";
 import { APP_VERSION } from "./config/version";
 import { ACHIEVEMENTS } from "./data/achievements";
 import { DISCOVERABLE_COMBOS, resolveAction } from "./data/combos";
+import { FAIRUZ_SONGS } from "./data/fairuzSongs";
 import { LEVELS } from "./data/levels";
 import { GUEST_AVATARS, RELATIONSHIPS, getMoodTier } from "./data/relationships";
 import {
@@ -24,6 +26,7 @@ import {
   hasSeenMicroTour,
   loadOperators,
   markMicroTourSeen,
+  readLocalOperators,
   saveOperator,
   setSavedActiveOperatorId,
   subscribeLeaderboard,
@@ -36,7 +39,7 @@ export default function App() {
   const [showTour, setShowTour] = useState(() => !hasSeenMicroTour());
   const [mode, setMode] = useState("play"); // "play" | "levels" | "manual" | "leaderboard"
 
-  const [operators, setOperators] = useState([DEFAULT_HALOUSH]);
+  const [operators, setOperators] = useState(() => readLocalOperators());
   const [activeOperatorId, setActiveOperatorId] = useState(() =>
     getSavedActiveOperatorId()
   );
@@ -75,6 +78,10 @@ export default function App() {
   const [operatorModalOpen, setOperatorModalOpen] = useState(false);
   const [combosOpen, setCombosOpen] = useState(false);
   const [licenseOpen, setLicenseOpen] = useState(false);
+  const [fairuzJukeboxOpen, setFairuzJukeboxOpen] = useState(false);
+  const [activeFairuzSong, setActiveFairuzSong] = useState(null);
+  const [pendingFairuzFavor, setPendingFairuzFavor] = useState(null);
+  const fairuzIndexRef = useRef(0);
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
 
@@ -343,14 +350,30 @@ export default function App() {
         window.setTimeout(() => setScreenShake(false), 750);
       }
 
-      soundEngine.playSfx(result.sfx);
-      soundEngine.speakExchange({
-        clipId: actionId,
-        operatorLine: result.operatorSpeech || "",
-        operatorGender,
-        moeLine: result.speech,
-        onSpeakerChange: setActiveSpeaker,
-      });
+      if (actionId === "drink") {
+        const song = FAIRUZ_SONGS[fairuzIndexRef.current % FAIRUZ_SONGS.length];
+        fairuzIndexRef.current += 1;
+        soundEngine.stopSpeech();
+        setActiveFairuzSong(song);
+        soundEngine.playFairuzSong(song, () => {
+          setActiveFairuzSong((curr) => (curr?.id === song.id ? null : curr));
+        });
+        setOperatorSpeech(`Playing "${song.title}" by Fairuz just for you 🌸🎶`);
+        setMoeSpeech(song.line);
+      } else if (actionId === "shift_drink") {
+        soundEngine.stopSpeech();
+        setPendingFairuzFavor(null);
+        setFairuzJukeboxOpen(true);
+      } else {
+        soundEngine.playSfx(result.sfx);
+        soundEngine.speakExchange({
+          clipId: actionId,
+          operatorLine: result.operatorSpeech || "",
+          operatorGender,
+          moeLine: result.speech,
+          onSpeakerChange: setActiveSpeaker,
+        });
+      }
 
       if (activeLevel) {
         const run = levelRunRef.current;
@@ -434,14 +457,15 @@ export default function App() {
     ]
   );
 
-  // Cash in a Relationship / University Favor!
-  const handleUseFavor = useCallback(
-    (favor) => {
+  const applyFavorEffects = useCallback(
+    (favor, selectedSong = null) => {
       if (favorsCount < favor.cost) return;
       soundEngine.playKeyThock("modifier");
       const name = activeOperator.name || "Friend";
-      const opLine = favor.operatorLine(name);
-      const moeLine = favor.moeReply(name);
+      const opLine = selectedSong
+        ? `Putting on Fairuz — "${selectedSong.title}" (${selectedSong.arabic}) 🌸🎶`
+        : favor.operatorLine(name);
+      const moeLine = selectedSong ? selectedSong.line : favor.moeReply(name);
 
       const prevMood = mood;
       let nextMood = mood + (favor.effects.mood || 0);
@@ -467,17 +491,28 @@ export default function App() {
       setHalaExpr(favor.halaExpr || "sweet");
       setOperatorSpeech(opLine);
       setMoeSpeech(moeLine);
-      setBurstText({ text: favor.title.toUpperCase(), key: Date.now() });
+      setBurstText({
+        text: selectedSong ? `🌸 ${selectedSong.title.toUpperCase()} 🌸` : favor.title.toUpperCase(),
+        key: Date.now(),
+      });
       setOverlayFx(favor.overlay || "hearts");
 
-      soundEngine.playSfx(favor.sfx || "love");
-      soundEngine.speakExchange({
-        clipId: `favor_${favor.id}`,
-        operatorLine: opLine,
-        operatorGender,
-        moeLine,
-        onSpeakerChange: setActiveSpeaker,
-      });
+      if (selectedSong) {
+        soundEngine.stopSpeech();
+        setActiveFairuzSong(selectedSong);
+        soundEngine.playFairuzSong(selectedSong, () => {
+          setActiveFairuzSong((curr) => (curr?.id === selectedSong.id ? null : curr));
+        });
+      } else {
+        soundEngine.playSfx(favor.sfx || "love");
+        soundEngine.speakExchange({
+          clipId: `favor_${favor.id}`,
+          operatorLine: opLine,
+          operatorGender,
+          moeLine,
+          onSpeakerChange: setActiveSpeaker,
+        });
+      }
 
       updateOperatorProgress((op) => ({
         ...op,
@@ -485,6 +520,49 @@ export default function App() {
       }));
     },
     [favorsCount, activeOperator, mood, operatorGender, updateOperatorProgress]
+  );
+
+  // Cash in a Relationship / University Favor!
+  const handleUseFavor = useCallback(
+    (favor) => {
+      if (favorsCount < favor.cost) return;
+      if (favor.id === "fairuz_song") {
+        soundEngine.playKeyThock("modifier");
+        setPendingFairuzFavor(favor);
+        setFairuzJukeboxOpen(true);
+        return;
+      }
+      applyFavorEffects(favor, null);
+    },
+    [favorsCount, applyFavorEffects]
+  );
+
+  const handleSelectFairuzSong = useCallback(
+    (song) => {
+      setFairuzJukeboxOpen(false);
+      if (pendingFairuzFavor) {
+        const favor = pendingFairuzFavor;
+        setPendingFairuzFavor(null);
+        applyFavorEffects(favor, song);
+        return;
+      }
+
+      soundEngine.stopSpeech();
+      setActiveFairuzSong(song);
+      soundEngine.playFairuzSong(song, () => {
+        setActiveFairuzSong((curr) => (curr?.id === song.id ? null : curr));
+      });
+      setMood((m) => Math.min(100, m + 16));
+      setPatience((p) => Math.min(100, p + 12));
+      setBeverage((b) => Math.min(100, b + 15));
+      setMoeExpr("happy");
+      setHalaExpr("sweet");
+      setOverlayFx("sparkles");
+      setBurstText({ text: `🌸 ${song.title.toUpperCase()} 🌸`, key: Date.now() });
+      setOperatorSpeech(`Playing Fairuz — "${song.title}" (${song.arabic}) 🌸🎶`);
+      setMoeSpeech(song.line);
+    },
+    [pendingFairuzFavor, applyFavorEffects]
   );
 
   const handleToggleModifier = useCallback(
@@ -1022,6 +1100,15 @@ export default function App() {
                 operatorSpeech={operatorSpeech}
                 moeSpeech={moeSpeech}
                 burstText={burstText}
+                activeFairuzSong={activeFairuzSong}
+                onCloseFairuzSong={() => {
+                  soundEngine.stopFairuzSong();
+                  setActiveFairuzSong(null);
+                }}
+                onOpenFairuzJukebox={() => {
+                  setPendingFairuzFavor(null);
+                  setFairuzJukeboxOpen(true);
+                }}
                 onTriggerKey={handleTriggerKey}
                 onToggleModifier={handleToggleModifier}
                 onReset={handleResetPinhole}
@@ -1092,6 +1179,17 @@ export default function App() {
         open={licenseOpen}
         onClose={() => setLicenseOpen(false)}
         operator={activeOperator}
+      />
+
+      <FairuzJukeboxModal
+        open={fairuzJukeboxOpen}
+        onClose={() => {
+          setFairuzJukeboxOpen(false);
+          setPendingFairuzFavor(null);
+        }}
+        activeSongId={activeFairuzSong?.id || null}
+        favorCost={pendingFairuzFavor?.cost || 0}
+        onSelectSong={handleSelectFairuzSong}
       />
     </div>
   );

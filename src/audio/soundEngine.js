@@ -1,8 +1,8 @@
 /**
- * Studio Audio Engine v2.2.0
- * - Casual Male Voice (Brian) + Female Voice (Ava, "Haloosh") neural MP3s
- * - Infectious 114 BPM Nu-Disco / Slap-Funk groove (zero 8-bit Pac-Man!)
- * - Authentic Fairuz-inspired Levantine Oud & Strings morning interlude
+ * Studio Audio Engine v2.3.0
+ * - Casual Male Voice (Brian) + Female Voice (Ava Multilingual, "Hallouche") neural MP3s
+ * - Warm Arabic / Levantine Cafe Groove (Maqsum Darbuka + Oud + Qanun)
+ * - Real Fairuz song preview playback + Fairuz Oud morning interlude fallback
  */
 
 const ROBOTIC_VOICE_DENYLIST = [
@@ -11,42 +11,41 @@ const ROBOTIC_VOICE_DENYLIST = [
   "trinoids", "whisper", "wobble", "zarvox", "espeak", "compact",
 ];
 
-// 114 BPM Nu-Disco / Funk chord + slap-bass progressions
-const FUNK_GROOVES = {
+// Upbeat Arabic / Levantine Cafe Maqsum Grooves (Maqam Hijaz, Nahawand & Ajam)
+const ARABIC_CAFE_GROOVES = {
   happy: [
-    // Dm9 -> G13 -> Cmaj9 -> A7#9
-    { bass: [73.42, 146.83, 73.42, 98.0], chord: [293.66, 349.23, 440.0, 523.25, 659.25] },
-    { bass: [98.0, 196.0, 98.0, 110.0], chord: [246.94, 329.63, 349.23, 440.0, 587.33] },
-    { bass: [65.41, 130.81, 65.41, 82.41], chord: [261.63, 329.63, 392.0, 493.88, 587.33] },
-    { bass: [55.0, 110.0, 98.0, 110.0], chord: [220.0, 277.18, 329.63, 392.0, 523.25] },
+    // Warm Beirut Morning (Ajam / Hijaz blend on D: D3 drone + dancing oud motif)
+    { bass: 146.83, oud: [293.66, 369.99, 440.0, 587.33, 523.25, 440.0], qanun: [587.33, 440.0, 369.99] },
+    { bass: 196.0, oud: [392.0, 466.16, 440.0, 392.0, 369.99, 293.66], qanun: [587.33, 466.16, 392.0] },
+    { bass: 146.83, oud: [311.13, 369.99, 440.0, 466.16, 440.0, 392.0], qanun: [440.0, 369.99, 311.13] },
+    { bass: 130.81, oud: [261.63, 311.13, 392.0, 440.0, 369.99, 293.66], qanun: [523.25, 392.0, 311.13] },
   ],
   love: [
-    // Bright Cmaj9 -> Am9 -> Fmaj9 -> G13
-    { bass: [65.41, 130.81, 98.0, 130.81], chord: [261.63, 329.63, 392.0, 493.88] },
-    { bass: [110.0, 220.0, 164.81, 196.0], chord: [220.0, 261.63, 329.63, 493.88] },
-    { bass: [87.31, 174.61, 130.81, 146.83], chord: [174.61, 220.0, 261.63, 329.63] },
-    { bass: [98.0, 196.0, 146.83, 174.61], chord: [196.0, 246.94, 329.63, 440.0] },
+    // Sweet Nahawand romantic cafe sway
+    { bass: 130.81, oud: [261.63, 329.63, 392.0, 523.25, 493.88, 392.0], qanun: [523.25, 392.0, 329.63] },
+    { bass: 174.61, oud: [349.23, 440.0, 523.25, 440.0, 392.0, 349.23], qanun: [523.25, 440.0, 349.23] },
+    { bass: 196.0, oud: [392.0, 493.88, 587.33, 493.88, 440.0, 392.0], qanun: [587.33, 493.88, 392.0] },
+    { bass: 130.81, oud: [261.63, 392.0, 493.88, 523.25, 440.0, 392.0], qanun: [523.25, 392.0, 261.63] },
   ],
   standby: [
-    // Smooth Stevie-style lounge funk
-    { bass: [73.42, 146.83, 110.0, 130.81], chord: [293.66, 349.23, 440.0, 523.25] },
-    { bass: [98.0, 196.0, 146.83, 174.61], chord: [293.66, 349.23, 466.16, 587.33] },
-    { bass: [116.54, 233.08, 174.61, 196.0], chord: [233.08, 293.66, 349.23, 440.0] },
-    { bass: [110.0, 220.0, 164.81, 196.0], chord: [220.0, 293.66, 329.63, 392.0] },
+    // Relaxed Fayrouz-style coastal dusk groove
+    { bass: 146.83, oud: [293.66, 349.23, 440.0, 392.0, 349.23, 293.66], qanun: [440.0, 349.23, 293.66] },
+    { bass: 116.54, oud: [233.08, 293.66, 349.23, 440.0, 392.0, 349.23], qanun: [466.16, 349.23, 293.66] },
   ],
   overthink: [
-    // Sneaky cool funk groove
-    { bass: [65.41, 130.81, 116.54, 98.0], chord: [261.63, 311.13, 392.0, 466.16] },
-    { bass: [87.31, 174.61, 155.56, 130.81], chord: [261.63, 311.13, 415.3, 523.25] },
+    // Cheeky minor Taqsim suspense groove
+    { bass: 146.83, oud: [293.66, 311.13, 369.99, 440.0, 369.99, 311.13], qanun: [440.0, 369.99, 311.13] },
+    { bass: 130.81, oud: [261.63, 311.13, 392.0, 369.99, 311.13, 293.66], qanun: [392.0, 311.13, 261.63] },
   ],
   hungry: [
-    { bass: [82.41, 164.81, 146.83, 130.81], chord: [246.94, 293.66, 392.0, 493.88] },
-    { bass: [73.42, 146.83, 130.81, 110.0], chord: [220.0, 261.63, 329.63, 440.0] },
+    // Lively street-shawarma Maqsum bounce
+    { bass: 164.81, oud: [329.63, 392.0, 440.0, 523.25, 440.0, 392.0], qanun: [523.25, 440.0, 329.63] },
+    { bass: 146.83, oud: [293.66, 369.99, 440.0, 466.16, 440.0, 392.0], qanun: [587.33, 440.0, 369.99] },
   ],
   rage: [
-    // Playful funky spy-chase bassline
-    { bass: [65.41, 130.81, 77.78, 98.0], chord: [261.63, 311.13, 392.0, 466.16] },
-    { bass: [103.83, 207.65, 98.0, 77.78], chord: [207.65, 261.63, 311.13, 392.0] },
+    // Dramatic rapid darbuka chase
+    { bass: 146.83, oud: [293.66, 440.0, 466.16, 369.99, 311.13, 293.66], qanun: [587.33, 466.16, 369.99] },
+    { bass: 155.56, oud: [311.13, 466.16, 440.0, 369.99, 311.13, 293.66], qanun: [466.16, 369.99, 311.13] },
   ],
 };
 
@@ -67,6 +66,8 @@ class SoundEngine {
     this.voices = [];
     this.speechToken = 0;
     this.activeAudio = null;
+    this.fairuzAudio = null;
+    this.fairuzFallbackTimer = null;
 
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       const refresh = () => {
@@ -153,6 +154,9 @@ class SoundEngine {
 
   setMusicEnabled(enabled) {
     this.musicEnabled = enabled;
+    if (!enabled) {
+      this.stopFairuzSong();
+    }
     if (this.musicGain && this.ctx) {
       this.musicGain.gain.setTargetAtTime(
         enabled ? 0.16 : 0.0,
@@ -296,7 +300,7 @@ class SoundEngine {
         playedMp3 = await this.playAudioClip(`/assets/voices/op_${clipId}.mp3`, token);
       }
       if (!playedMp3 && token === this.speechToken) {
-        const spokenOp = operatorLine.replace(/Haloush/gi, "Haloosh");
+        const spokenOp = operatorLine.replace(/Haloush/gi, "Hallouche");
         await this.speakBrowserFallback(spokenOp, operatorGender, token);
       }
     }
@@ -310,7 +314,7 @@ class SoundEngine {
         playedMp3 = await this.playAudioClip(`/assets/voices/moe_${clipId}.mp3`, token);
       }
       if (!playedMp3 && token === this.speechToken) {
-        const spokenMoe = moeLine.replace(/Haloush/gi, "Haloosh");
+        const spokenMoe = moeLine.replace(/Haloush/gi, "Hallouche");
         await this.speakBrowserFallback(spokenMoe, "male", token);
       }
     }
@@ -388,27 +392,119 @@ class SoundEngine {
     });
   }
 
+  stopFairuzSong() {
+    this.fairuzLockUntil = 0;
+    if (this.fairuzFallbackTimer) {
+      window.clearTimeout(this.fairuzFallbackTimer);
+      this.fairuzFallbackTimer = null;
+    }
+    if (this.fairuzAudio) {
+      try {
+        this.fairuzAudio.pause();
+        this.fairuzAudio.currentTime = 0;
+        this.fairuzAudio.onended = null;
+        this.fairuzAudio.onerror = null;
+      } catch {
+        // Ignore
+      }
+    }
+    this.duckMusic(false);
+  }
+
+  playFairuzSong(song, onEnded = null) {
+    this.stopFairuzSong();
+    this.ensureContext();
+    let endedFired = false;
+    const finish = () => {
+      if (endedFired) return;
+      endedFired = true;
+      this.fairuzLockUntil = 0;
+      this.duckMusic(false);
+      onEnded?.();
+    };
+
+    let fallbackHandled = false;
+    const runFallback = () => {
+      if (fallbackHandled) return;
+      fallbackHandled = true;
+      this.fairuzLockUntil = Date.now() + 6200;
+      this.playFairuzInterlude();
+      this.fairuzFallbackTimer = window.setTimeout(finish, 6500);
+    };
+
+    if (!song?.previewUrl || typeof Audio === "undefined") {
+      runFallback();
+      return false;
+    }
+
+    const audio = this.fairuzAudio || new Audio();
+    this.fairuzAudio = audio;
+    this.fairuzLockUntil = Date.now() + 31000;
+    if (this.musicGain && this.ctx) {
+      this.musicGain.gain.setTargetAtTime(0.025, this.ctx.currentTime, 0.15);
+    }
+
+    audio.onended = finish;
+    audio.onerror = runFallback;
+    audio.src = song.previewUrl;
+    audio.volume = 0.82;
+
+    const p = audio.play();
+    if (p && typeof p.catch === "function") {
+      p.catch(runFallback);
+    }
+    return true;
+  }
+
   // =============================================
-  // FUNKY SLAP-BASS + WAH-CLAV + DISCO-FUNK BEAT
+  // ARABIC / LEVANTINE CAFE MAQSUM + OUD + QANUN
   // =============================================
-  playFunkBass(freq, dur = 0.22, vol = 0.25) {
+  playOudPluck(freq, dur = 0.36, vol = 0.17) {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.musicBus) return;
+    const now = ctx.currentTime;
+
+    // Double-course Oud shimmer (fundamental + subtle detuned octave/unison feel)
+    [1, 1.003].forEach((mult, idx) => {
+      const osc = ctx.createOscillator();
+      const flt = ctx.createBiquadFilter();
+      const g = ctx.createGain();
+      osc.type = idx === 0 ? "triangle" : "sine";
+      osc.frequency.setValueAtTime(freq * mult, now);
+
+      flt.type = "lowpass";
+      flt.Q.value = 1.6;
+      flt.frequency.setValueAtTime(2100, now);
+      flt.frequency.exponentialRampToValueAtTime(420, now + dur);
+
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(idx === 0 ? vol : vol * 0.45, now + 0.014);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+      osc.connect(flt);
+      flt.connect(g);
+      g.connect(this.musicBus);
+      osc.start(now);
+      osc.stop(now + dur + 0.04);
+    });
+  }
+
+  playQanunPluck(freq, dur = 0.22, vol = 0.075) {
     const ctx = this.ensureContext();
     if (!ctx || !this.musicBus) return;
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const flt = ctx.createBiquadFilter();
     const g = ctx.createGain();
-
     osc.type = "sawtooth";
-    osc.frequency.setValueAtTime(freq, now);
+    osc.frequency.setValueAtTime(freq * 2, now);
+    flt.type = "bandpass";
+    flt.Q.value = 2.0;
+    flt.frequency.setValueAtTime(2800, now);
+    flt.frequency.exponentialRampToValueAtTime(1100, now + dur);
 
-    flt.type = "lowpass";
-    flt.Q.value = 3.2;
-    flt.frequency.setValueAtTime(1450, now);
-    flt.frequency.exponentialRampToValueAtTime(220, now + dur);
-
-    g.gain.setValueAtTime(0.001, now);
-    g.gain.linearRampToValueAtTime(vol, now + 0.015);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(vol, now + 0.008);
     g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
 
     osc.connect(flt);
@@ -418,58 +514,28 @@ class SoundEngine {
     osc.stop(now + dur + 0.03);
   }
 
-  playFunkStab(chord, dur = 0.14, vol = 0.065) {
-    const ctx = this.ensureContext();
-    if (!ctx || !this.musicBus) return;
-    const now = ctx.currentTime;
-    chord.forEach((freq) => {
-      const osc = ctx.createOscillator();
-      const flt = ctx.createBiquadFilter();
-      const g = ctx.createGain();
-
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(freq, now);
-
-      flt.type = "bandpass";
-      flt.Q.value = 1.8;
-      flt.frequency.setValueAtTime(900, now);
-      flt.frequency.exponentialRampToValueAtTime(2200, now + 0.05);
-      flt.frequency.exponentialRampToValueAtTime(700, now + dur);
-
-      g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(vol, now + 0.01);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-
-      osc.connect(flt);
-      flt.connect(g);
-      g.connect(this.musicBus);
-      osc.start(now);
-      osc.stop(now + dur + 0.03);
-    });
-  }
-
-  playDiscoKick() {
+  playDarbukaDoum() {
     const ctx = this.ensureContext();
     if (!ctx || !this.musicBus) return;
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
     osc.type = "sine";
-    osc.frequency.setValueAtTime(132, now);
-    osc.frequency.exponentialRampToValueAtTime(46, now + 0.11);
+    osc.frequency.setValueAtTime(118, now);
+    osc.frequency.exponentialRampToValueAtTime(56, now + 0.14);
     g.gain.setValueAtTime(0.32, now);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
     osc.connect(g);
     g.connect(this.musicBus);
     osc.start(now);
-    osc.stop(now + 0.17);
+    osc.stop(now + 0.22);
   }
 
-  playFunkSnare() {
+  playDarbukaTek(accent = false) {
     const ctx = this.ensureContext();
     if (!ctx || !this.musicBus) return;
     const now = ctx.currentTime;
-    const sampleCount = Math.floor(ctx.sampleRate * 0.09);
+    const sampleCount = Math.floor(ctx.sampleRate * 0.055);
     const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
     const data = buffer.getChannelData(0);
     for (let i = 0; i < sampleCount; i++) data[i] = Math.random() * 2 - 1;
@@ -478,22 +544,22 @@ class SoundEngine {
     src.buffer = buffer;
     const bp = ctx.createBiquadFilter();
     bp.type = "bandpass";
-    bp.frequency.value = 2100;
-    bp.Q.value = 0.8;
+    bp.frequency.value = accent ? 2650 : 2100;
+    bp.Q.value = 1.6;
     const g = ctx.createGain();
-    g.gain.setValueAtTime(0.14, now);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.085);
+    g.gain.setValueAtTime(accent ? 0.15 : 0.095, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
     src.connect(bp);
     bp.connect(g);
     g.connect(this.musicBus);
     src.start(now);
   }
 
-  playFunkHat(open = false) {
+  playRiqqShimmer() {
     const ctx = this.ensureContext();
     if (!ctx || !this.musicBus) return;
     const now = ctx.currentTime;
-    const dur = open ? 0.11 : 0.035;
+    const dur = 0.045;
     const sampleCount = Math.floor(ctx.sampleRate * dur);
     const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
     const data = buffer.getChannelData(0);
@@ -503,9 +569,9 @@ class SoundEngine {
     src.buffer = buffer;
     const hp = ctx.createBiquadFilter();
     hp.type = "highpass";
-    hp.frequency.value = 7200;
+    hp.frequency.value = 6800;
     const g = ctx.createGain();
-    g.gain.setValueAtTime(open ? 0.065 : 0.038, now);
+    g.gain.setValueAtTime(0.032, now);
     g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
     src.connect(hp);
     hp.connect(g);
@@ -640,34 +706,40 @@ class SoundEngine {
 
   startMusicLoop() {
     if (this.musicTimer) return;
-    // 114 BPM 16th-note Funk-Pop / Nu-Disco groove (131ms per 16th note)
+    // Warm Levantine Cafe Maqsum groove (~102 BPM, 146ms per 16th step)
     this.musicTimer = window.setInterval(() => {
       if (!this.musicEnabled || !this.ctx || this.ctx.state !== "running") return;
       if (Date.now() < this.fairuzLockUntil) return;
 
-      const prog = FUNK_GROOVES[this.musicMood] || FUNK_GROOVES.happy;
+      const prog = ARABIC_CAFE_GROOVES[this.musicMood] || ARABIC_CAFE_GROOVES.happy;
       const step = this.stepIndex % 16;
       const bar = Math.floor(this.stepIndex / 16) % prog.length;
       const current = prog[bar];
       this.stepIndex += 1;
 
-      // Syncopated Slap-Funk Bassline
-      if (step === 0) this.playFunkBass(current.bass[0], 0.22, 0.24);
-      else if (step === 3) this.playFunkBass(current.bass[1], 0.14, 0.2);
-      else if (step === 6) this.playFunkBass(current.bass[2], 0.18, 0.22);
-      else if (step === 10) this.playFunkBass(current.bass[1], 0.14, 0.2);
-      else if (step === 14) this.playFunkBass(current.bass[3], 0.16, 0.22);
-
-      // Syncopated Funky Wah-Clav Chord Stabs
-      if (step === 2 || step === 7 || step === 10 || step === 13) {
-        this.playFunkStab(current.chord, step === 7 ? 0.22 : 0.12, 0.06);
+      // Oud warm drone bass on downbeats
+      if (step === 0 || step === 8) {
+        this.playOudPluck(current.bass, 0.55, 0.16);
       }
 
-      // Disco-Funk Drums
-      if (step === 0 || step === 8 || step === 10) this.playDiscoKick();
-      if (step === 4 || step === 12) this.playFunkSnare();
-      if (step % 2 === 0) this.playFunkHat(step === 6 || step === 14);
-    }, 131);
+      // Expressive Plucked Oud Maqam melody
+      const oudSteps = { 0: 0, 2: 1, 5: 2, 8: 3, 11: 4, 14: 5 };
+      if (step in oudSteps) {
+        this.playOudPluck(current.oud[oudSteps[step]], 0.34, 0.14);
+      }
+
+      // Sparkling Qanun zither accents
+      if (step === 4 || step === 10 || step === 13) {
+        const qi = step === 4 ? 0 : step === 10 ? 1 : 2;
+        this.playQanunPluck(current.qanun[qi], 0.24, 0.055);
+      }
+
+      // Classic Arabic Maqsum Darbuka (Doum - tek - _ - tek - Doum - _ - tek - ka)
+      if (step === 0 || step === 8) this.playDarbukaDoum();
+      if (step === 3 || step === 6 || step === 12) this.playDarbukaTek(step === 6);
+      if (step === 14) this.playDarbukaTek(false);
+      if (step % 2 === 0) this.playRiqqShimmer();
+    }, 146);
   }
 }
 
