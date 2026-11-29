@@ -49,15 +49,15 @@ CLIPS = [
     ("op_alt_black", HALA_VOICE, "+5%", "Hey! Don't leave me on read!"),
     ("moe_alt_black", MOE_VOICE, "-1%", "Seen at seven oh four. Typing... and stopped typing. Think about what you did!"),
 
-    # Foodie, Music, Jokes & Bribe
-    ("op_food", HALA_VOICE, "+4%", "Foodie emergency! Sending snacks before you get hangry!"),
-    ("moe_food", MOE_VOICE, "+2%", "Oh thank goodness! Turns out eighty percent of my mood swings are literally just snack cravings."),
+    # Flowers, Music, Jokes & Bribe
+    ("op_food", HALA_VOICE, "+4%", "Sending fresh flowers to brighten your day!"),
+    ("moe_food", MOE_VOICE, "+2%", "Oh nice! Fresh flowers and good vibes instantly reset the whole room."),
 
-    ("op_shift_food", HALA_VOICE, "+5%", "Serving a five-star foodie feast!"),
-    ("moe_shift_food", MOE_VOICE, "+4%", "Five star foodie feast?! You just cured hunger and world peace at the exact same time!"),
+    ("op_shift_food", HALA_VOICE, "+5%", "Sending a giant luxury bouquet of fresh flowers!"),
+    ("moe_shift_food", MOE_VOICE, "+4%", "A whole garden bouquet?! Okay, that seriously just made my whole week!"),
 
-    ("op_alt_food", HALA_VOICE, "+5%", "Three AM shawarma and extra garlic fries coming right up!"),
-    ("moe_alt_food", MOE_VOICE, "+4%", "Three AM shawarma and garlic fries?! All button crimes are officially forgiven!"),
+    ("op_alt_food", HALA_VOICE, "+5%", "Midnight jasmine and wildflower surprise coming right up!"),
+    ("moe_alt_food", MOE_VOICE, "+4%", "Midnight jasmine and wildflowers?! All button crimes are officially forgiven!"),
 
     ("op_drink", HALA_VOICE, "+4%", "Sharing a classic Fairuz track with you!"),
     ("moe_drink", MOE_VOICE, "+2%", "Ooh, Fairuz! Hallouche, you always know the exact song to light up the whole room!"),
@@ -80,7 +80,7 @@ CLIPS = [
     ("op_gift", HALA_VOICE, "+4%", "Here's a little surprise treat for you!"),
     ("moe_gift", MOE_VOICE, "+3%", "A surprise treat?! Shameless bribery works every single time!"),
 
-    ("op_shift_gift", HALA_VOICE, "+5%", "Deploying the VIP Luxury Snack Bribe!"),
+    ("op_shift_gift", HALA_VOICE, "+5%", "Deploying the VIP Luxury Surprise!"),
     ("moe_shift_gift", MOE_VOICE, "+4%", "Boom! VIP Luxury Bribe accepted! Everything is golden!"),
 
     # Secrets & Panic Reset

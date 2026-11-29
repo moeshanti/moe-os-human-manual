@@ -133,7 +133,7 @@ export default function SpriteAvatar({
         {kind === "moe" && (needsFood || needsDrink || expression === "needs-drink") && !showFrost && expression !== "rage" && (
           <div className="fx-layer fx-craving" aria-hidden="true">
             <span className="fx-craving-badge">
-              {needsDrink ? "☕" : "🍔"}
+              {needsDrink ? "🎶" : "🌸"}
             </span>
           </div>
         )}

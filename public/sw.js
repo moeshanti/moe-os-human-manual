@@ -1,4 +1,4 @@
-const CACHE_NAME = "moe-os-v2.3.0";
+const CACHE_NAME = "moe-os-v2.3.1";
 
 const PRECACHE_URLS = [
   "/",

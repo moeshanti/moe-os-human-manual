@@ -12,8 +12,8 @@ const KEY_LAYOUT = [
   { id: "shift", row: 1, x: -1.65, z: 0.18, w: 1.6, d: 0.72, h: 0.36, bg: "#FF5C00", side: "#C2410C", fg: "#FFFFFF", emoji: "⚡", title: "SHIFT", sub: "Combo!" },
   { id: "alt", row: 1, x: 0.12, z: 0.18, w: 1.54, d: 0.72, h: 0.36, bg: "#7C3AED", side: "#5B21B6", fg: "#FFFFFF", emoji: "✨", title: "ALT", sub: "Secret" },
   { id: "reset", row: 1, x: 1.78, z: 0.18, w: 1.3, d: 0.72, h: 0.38, bg: "#EF4444", side: "#B91C1C", fg: "#FFFFFF", emoji: "🚨", title: "FIX", sub: "Reset" },
-  // Row 3: Foodie, Song, Joke & Bribe Keys
-  { id: "food", row: 2, x: -1.86, z: 1.08, w: 1.14, d: 0.72, h: 0.34, bg: "#FFF7ED", side: "#FDBA74", fg: "#0F172A", emoji: "🍔", title: "SNACK", sub: "Foodie" },
+  // Row 3: Flowers, Song, Joke & Bribe Keys
+  { id: "food", row: 2, x: -1.86, z: 1.08, w: 1.14, d: 0.72, h: 0.34, bg: "#FFF1F2", side: "#FDA4AF", fg: "#0F172A", emoji: "🌸", title: "FLOWERS", sub: "Bloom" },
   { id: "drink", row: 2, x: -0.62, z: 1.08, w: 1.14, d: 0.72, h: 0.34, bg: "#ECFDF5", side: "#6EE7B7", fg: "#0F172A", emoji: "🎵", title: "SONG", sub: "Share" },
   { id: "love", row: 2, x: 0.62, z: 1.08, w: 1.14, d: 0.72, h: 0.34, bg: "#FEFCE8", side: "#FDE047", fg: "#0F172A", emoji: "😂", title: "JOKE", sub: "Laugh" },
   { id: "gift", row: 2, x: 1.86, z: 1.08, w: 1.14, d: 0.72, h: 0.34, bg: "#FDF2F8", side: "#F9A8D4", fg: "#0F172A", emoji: "🎁", title: "BRIBE", sub: "Treat" },
@@ -100,13 +100,20 @@ function drawKeyCapTexture(spec, subOverride, armed, isComboHighlight, holdPct =
 
   // Bold high-contrast emoji + key title
   ctx.fillStyle = spec.fg;
-  ctx.font = '700 44px "Fredoka", "Plus Jakarta Sans", ui-rounded, sans-serif';
-  ctx.fillText(`${spec.emoji} ${spec.title}`, 144, 72);
+  const titleFontSize = spec.title.length >= 7 ? 35 : 44;
+  ctx.font = `700 ${titleFontSize}px "Fredoka", "Plus Jakarta Sans", ui-rounded, sans-serif`;
+  ctx.fillText(`${spec.emoji} ${spec.title}`, 144, 72, 252);
 
-  // Crystal-clear large subtitle so every key ("Reset", "Foodie", "Share", "Laugh", "Treat") is legible immediately
+  // Crystal-clear large subtitle so every key ("Reset", "Bloom", "Share", "Laugh", "Treat") is legible immediately
   ctx.font = '800 32px "Plus Jakarta Sans", ui-rounded, sans-serif';
   ctx.fillStyle = isComboHighlight ? "#FDE047" : spec.fg;
-  if (spec.bg.startsWith("#F") || spec.bg === "#FFFFFF" || spec.bg === "#FFF7ED" || spec.bg === "#ECFDF5") {
+  if (
+    spec.fg === "#0F172A" ||
+    spec.bg.startsWith("#F") ||
+    spec.bg === "#FFFFFF" ||
+    spec.bg === "#FFF7ED" ||
+    spec.bg === "#ECFDF5"
+  ) {
     ctx.fillStyle = isComboHighlight ? "#EA580C" : "#334155";
   }
   ctx.fillText(holdPct > 0 ? "HOLDING..." : subOverride || spec.sub, 144, 136);

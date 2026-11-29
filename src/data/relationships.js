@@ -24,14 +24,14 @@ export const RELATIONSHIPS = {
     badge: "GOOD VIBES",
     startingFavors: 3,
     description:
-      "Witty banter, balanced patience, and elite snack & coffee bribery!",
+      "Witty banter, balanced patience, and elite flowers & music bribery!",
     positiveMult: 1.0,
     negativeMult: 1.0,
     careMult: 1.22,
     iceAgePenalty: 0,
     patienceDrainMult: 1.0,
     greeting: (name) =>
-      `Hey ${name}! Tap any 3D key on the keyboard below—coffee and snacks fix 92% of my bugs!`,
+      `Hey ${name}! Tap any 3D key on the keyboard below—flowers, Fairuz, and jokes fix 92% of my bugs!`,
   },
   colleague: {
     id: "colleague",
@@ -47,7 +47,7 @@ export const RELATIONSHIPS = {
     iceAgePenalty: -10,
     patienceDrainMult: 1.15,
     greeting: (name) =>
-      `Morning ${name}! Please don't press Black before my coffee hits 50 percent.`,
+      `Morning ${name}! Please don't press Black before my morning playlist hits 50 percent.`,
   },
   stranger: {
     id: "stranger",
@@ -56,14 +56,14 @@ export const RELATIONSHIPS = {
     badge: "ROOKIE GUEST",
     startingFavors: 1,
     description:
-      "Skeptical side-eye at first—bribe Moe with coffee, food, or gifts to win him over!",
+      "Skeptical side-eye at first—bribe Moe with flowers, music, or gifts to win him over!",
     positiveMult: 0.8,
     negativeMult: 1.15,
     careMult: 0.95,
     iceAgePenalty: -5,
     patienceDrainMult: 1.2,
     greeting: (name) =>
-      `Whoa, ${name} just wandered up to the 3D keyboard! Bribes with coffee or gifts strongly encouraged.`,
+      `Whoa, ${name} just wandered up to the 3D keyboard! Bribes with flowers or gifts strongly encouraged.`,
   },
 };
 

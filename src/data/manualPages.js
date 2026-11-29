@@ -32,19 +32,19 @@ export const MANUAL_ROWS = [
     id: "alt",
     buttons: [{ id: "alt", emoji: "✨", label: "ALT" }],
     nickname: "Late-Night Mode",
-    whatHappens: "Unlocks cheeky roasts, 2 AM shower thoughts, and shameless 3 AM shawarma cravings.",
+    whatHappens: "Unlocks cheeky roasts, 2 AM shower thoughts, and midnight jasmine bouquets.",
     tip: "Rumors say tapping SHIFT + ALT unlocks a hidden secret.",
   },
   {
     id: "care",
     buttons: [
-      { id: "snack", emoji: "🍔", label: "SNACK" },
+      { id: "flowers", emoji: "🌸", label: "FLOWERS" },
       { id: "song", emoji: "🎵", label: "SONG" },
       { id: "joke", emoji: "😂", label: "JOKE" },
       { id: "bribe", emoji: "🎁", label: "BRIBE" },
     ],
     nickname: "Friendship Rescue Row",
-    whatHappens: "Foodie cravings, Fairuz morning classics, cheesy jokes, and shameless treats.",
+    whatHappens: "Fresh flowers, Fairuz morning classics, cheesy jokes, and thoughtful treats.",
     tip: "Tap SONG anytime to spin up a real Fairuz preview with blooming flowers!",
   },
 ];
@@ -66,29 +66,29 @@ export const TROUBLESHOOTING = [
   {
     symptom: "Steam coming out of Moe's ears!",
     buttons: [{ id: "black", emoji: "🖤", label: "BLACK" }],
-    cause: "Someone kept holding BLACK until the red ring filled up — or forgot snacks!",
+    cause: "Someone kept holding BLACK until the red ring filled up — or forgot flowers!",
     fixButtons: [
-      { id: "snack", emoji: "🍔", label: "SNACK" },
+      { id: "flowers", emoji: "🌸", label: "FLOWERS" },
       { id: "song", emoji: "🎵", label: "SONG" },
     ],
-    fixText: "Send SNACK immediately and play a Fairuz song to melt the steam away.",
+    fixText: "Send FLOWERS immediately and play a Fairuz song to melt the steam away.",
   },
   {
-    symptom: "Hangry grumbling at full volume",
-    buttons: [{ id: "snack", emoji: "🍔", label: "SNACK" }],
-    cause: "80% of Moe's mood swings are literally just snack cravings in disguise.",
+    symptom: "Grumpy vibe at full volume",
+    buttons: [{ id: "flowers", emoji: "🌸", label: "FLOWERS" }],
+    cause: "Fresh flowers and Fairuz clear out 80% of bad moods in seconds.",
     fixButtons: [
       { id: "shift", emoji: "⚡", label: "SHIFT" },
-      { id: "snack", emoji: "🍔", label: "SNACK" },
+      { id: "flowers", emoji: "🌸", label: "FLOWERS" },
     ],
-    fixText: "Serve a 5-Star Foodie Feast or ALT + SNACK (3 AM shawarma & garlic fries).",
+    fixText: "Send a Giant Garden Bouquet or ALT + FLOWERS (Midnight Jasmine Delivery).",
   },
 ];
 
 export const REDACTED_PAGES = [
   { page: "Page 42", title: "How Long Moe Actually Thinks About a Single Text", locked: true },
   { page: "Page 108", title: "Why Saying 'Fine' Never Actually Means Fine", locked: true },
-  { page: "Page 219", title: "Emergency Shawarma & Garlic Fries Protocol", locked: true },
+  { page: "Page 219", title: "Emergency Midnight Jasmine & Flowers Protocol", locked: true },
   {
     page: "Page 404",
     title: "Secret Cheat Code — How to Unlock Cosmic Peace",

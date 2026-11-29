@@ -268,8 +268,8 @@ export default function HardwareDeck({
           }`}
           onClick={() => handlePrimaryTap("food")}
         >
-          <span className="care-icon" aria-hidden="true">🍔</span>
-          <span className="care-name">FOOD</span>
+          <span className="care-icon" aria-hidden="true">🌸</span>
+          <span className="care-name">FLOWERS</span>
           <span className="care-sub">{foodPrev.text}</span>
         </button>
 

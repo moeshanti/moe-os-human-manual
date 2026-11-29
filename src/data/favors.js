@@ -37,7 +37,7 @@ export const FAVORS_BY_RELATIONSHIP = {
       icon: "🥪",
       title: "You Pick Lunch",
       cost: 2,
-      hint: "100% Foodie +34° Mood • Zero debate",
+      hint: "100% Flowers +34° Mood • Zero debate",
       operatorLine: () =>
         `Today YOU pick lunch, and I promise I won't say "I don't mind" even once!`,
       moeReply: (name) =>
@@ -85,7 +85,7 @@ export const FAVORS_BY_RELATIONSHIP = {
       icon: "🍟",
       title: "Return Stolen Fries",
       cost: 2,
-      hint: "100% Foodie +30° Mood",
+      hint: "100% Flowers +30° Mood",
       operatorLine: () => `Here, I bought you your OWN large fries so I stop stealing yours!`,
       moeReply: (name) => `Finally ${name}! Justice for my fries!`,
       effects: { mood: 30, patience: 20, hunger: 100, beverage: 0 },
@@ -129,7 +129,7 @@ export const FAVORS_BY_RELATIONSHIP = {
       icon: "🍩",
       title: "Desk Donut Drop",
       cost: 2,
-      hint: "100% Foodie + Vibes boost",
+      hint: "100% Flowers + Vibes boost",
       operatorLine: () => `I left glazed donuts and a great playlist on your desk—no catch!`,
       moeReply: (name) => `You just bought my eternal loyalty for Q1 through Q4, ${name}.`,
       effects: { mood: 32, patience: 25, hunger: 100, beverage: 60 },

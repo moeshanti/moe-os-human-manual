@@ -39,12 +39,12 @@ export const LEVELS = [
   {
     id: 2,
     number: 2,
-    title: "Hangry & Under-Caffeinated",
+    title: "Low Vibes & Missing Fairuz",
     subtitle: "Real-Time Needs Crisis",
     duration: 50,
     difficulty: "MEDIUM",
     briefing:
-      "Lunch was skipped and the group chat is testing his patience. Keep Hunger & Beverage above critical levels, survive all 50s without hitting VERY BAD (<15%), and finish at 65%+ Mood.",
+      "The group chat is testing his patience and the room needs fresh vibes. Keep Flowers & Vibes above critical levels, survive all 50s without hitting VERY BAD (<15%), and finish at 65%+ Mood.",
     initialState: {
       mood: 58,
       patience: 60,
@@ -57,9 +57,9 @@ export const LEVELS = [
     crises: [
       {
         atRemaining: 38,
-        title: "Moe skipped lunch!",
+        title: "Flowers starting to wilt!",
         effect: { hunger: -18, mood: -12 },
-        badge: "🍔 HUNGER DROP",
+        badge: "🌸 FLOWER DROP",
       },
       {
         atRemaining: 24,
@@ -69,9 +69,9 @@ export const LEVELS = [
       },
       {
         atRemaining: 12,
-        title: "Coffee cup is bone dry!",
+        title: "Speaker playlist paused!",
         effect: { beverage: -20, mood: -10 },
-        badge: "☕ EMPTY MUG",
+        badge: "🎶 QUIET ROOM",
       },
     ],
     checkObjectives: (run, currentMood) => [
@@ -82,7 +82,7 @@ export const LEVELS = [
       },
       {
         id: "feed_drink",
-        label: "Feed & Hydrate (1+ FOOD & 1+ DRINK)",
+        label: "Flowers & Music (1+ FLOWERS & 1+ SONG)",
         done: run.didFood && run.didDrink,
       },
       {

@@ -53,11 +53,11 @@ export default function MoodTelemetry({
           color="#3B82F6"
         />
         <NeedBar
-          emoji="🍔"
-          label="Foodie"
+          emoji="🌸"
+          label="Flowers"
           value={h}
-          lowHint="Tap Snack!"
-          color="#FF5C00"
+          lowHint="Send Flowers!"
+          color="#EC4899"
         />
         <NeedBar
           emoji="🎵"
