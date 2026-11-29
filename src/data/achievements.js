@@ -19,7 +19,7 @@ export const ACHIEVEMENTS = [
   },
   {
     id: "peak_charm",
-    icon: "✨",
+    icon: "👑",
     title: "Peak Charm Architect",
     desc: "Reach 95%+ Perfect Mood.",
   },
@@ -37,13 +37,13 @@ export const ACHIEVEMENTS = [
   },
   {
     id: "root_hacker",
-    icon: "🕶️",
+    icon: "😎",
     title: "Page 404 Secret Finder",
     desc: "Combine Orange SHIFT + ALT for the Secret Cheat Code.",
   },
   {
     id: "combo_hunter",
-    icon: "🎛️",
+    icon: "🎯",
     title: "Combo Champion",
     desc: "Discover 10 or more unique button combos.",
   },

@@ -1,21 +1,21 @@
 export const MANUAL_ROWS = [
   {
     id: "blue",
-    buttons: [{ id: "blue", emoji: "💙", label: "BLUE" }],
+    buttons: [{ id: "blue", emoji: "😄", label: "BLUE" }],
     nickname: "Good Vibes Button",
     whatHappens: "Instant big grin, warm energy, and effortless laughs.",
     tip: "Haloush gets extra charm points here. Zero wrong moves!",
   },
   {
     id: "white",
-    buttons: [{ id: "white", emoji: "🤍", label: "WHITE" }],
+    buttons: [{ id: "white", emoji: "😎", label: "WHITE" }],
     nickname: "Chill Mode Button",
     whatHappens: "Calm nods and relaxed answers. Unless...",
     tip: "Do NOT touch Orange SHIFT before tapping WHITE — unless you want a 4-page overthinking essay!",
   },
   {
     id: "black",
-    buttons: [{ id: "black", emoji: "🖤", label: "BLACK" }],
+    buttons: [{ id: "black", emoji: "🔥", label: "BLACK" }],
     nickname: "No-Filter Button",
     whatHappens:
       'Quick tap gives "Fine." Keep holding BLACK until the red circle fills up for full steam!',
@@ -30,7 +30,7 @@ export const MANUAL_ROWS = [
   },
   {
     id: "alt",
-    buttons: [{ id: "alt", emoji: "✨", label: "ALT" }],
+    buttons: [{ id: "alt", emoji: "🔑", label: "ALT" }],
     nickname: "Late-Night Mode",
     whatHappens: "Unlocks cheeky roasts, 2 AM shower thoughts, and midnight jasmine bouquets.",
     tip: "Rumors say tapping SHIFT + ALT unlocks a hidden secret.",
@@ -55,7 +55,7 @@ export const TROUBLESHOOTING = [
     symptom: 'Moe suddenly says "I am fine." and raises an eyebrow',
     buttons: [
       { id: "shift", emoji: "⚡", label: "SHIFT" },
-      { id: "white", emoji: "🤍", label: "WHITE" },
+      { id: "white", emoji: "😎", label: "WHITE" },
     ],
     cause: "Somebody definitely pressed Orange SHIFT + WHITE by mistake!",
     fixButtons: [
@@ -66,7 +66,7 @@ export const TROUBLESHOOTING = [
   },
   {
     symptom: "Steam coming out of Moe's ears!",
-    buttons: [{ id: "black", emoji: "🖤", label: "BLACK" }],
+    buttons: [{ id: "black", emoji: "🔥", label: "BLACK" }],
     cause: "Someone kept holding BLACK until the red ring filled up — or forgot flowers!",
     fixButtons: [
       { id: "flowers", emoji: "🌸", label: "FLOWERS" },
@@ -96,8 +96,8 @@ export const REDACTED_PAGES = [
     locked: false,
     clueButtons: [
       { id: "shift", emoji: "⚡", label: "SHIFT" },
-      { id: "alt", emoji: "✨", label: "ALT" },
+      { id: "alt", emoji: "🔑", label: "ALT" },
     ],
-    clue: "Tap Orange SHIFT and ✨ ALT together on the 3D keyboard!",
+    clue: "Tap Orange SHIFT and 🔑 ALT together on the 3D keyboard!",
   },
 ];

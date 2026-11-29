@@ -88,14 +88,14 @@ export default function SpriteAvatar({
             <span className="fx-float fx-float-1">💖</span>
             <span className="fx-float fx-float-2">❤️</span>
             <span className="fx-float fx-float-3">💕</span>
-            <span className="fx-float fx-float-4">✨</span>
+            <span className="fx-float fx-float-4">💘</span>
           </div>
         )}
 
         {/* Gift & Gold Confetti */}
         {kind === "moe" && (overlay === "gift" || overlay === "confetti") && (
           <div className="fx-layer fx-confetti" aria-hidden="true">
-            <span className="fx-float fx-float-1">✨</span>
+            <span className="fx-float fx-float-1">🎊</span>
             <span className="fx-float fx-float-2">🎉</span>
             <span className="fx-float fx-float-3">🪙</span>
             {overlay === "gift" && <span className="fx-gift-pop">🎁</span>}
@@ -105,7 +105,7 @@ export default function SpriteAvatar({
         {/* Sparkles / Super */}
         {kind === "moe" && (overlay === "sparkles" || overlay === "super") && (
           <div className="fx-layer fx-sparkles" aria-hidden="true">
-            <span className="fx-float fx-float-1">✨</span>
+            <span className="fx-float fx-float-1">🎉</span>
             <span className="fx-float fx-float-2">⚡</span>
             <span className="fx-float fx-float-3">🌟</span>
           </div>

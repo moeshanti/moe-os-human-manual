@@ -84,7 +84,7 @@ export default function LeaderboardView({ operators, activeOperator }) {
           <span>🌸 Flowers: <strong>{activeOperator?.food || 0}</strong></span>
           <span><MusicNoteIcon size={14} /> Songs: <strong>{activeOperator?.beverages || 0}</strong></span>
           <span>🎁 Gifts: <strong>{activeOperator?.gifts || 0}</strong></span>
-          <span>🎛️ Combos: <strong>{(activeOperator?.unlockedCombos || []).length}/{DISCOVERABLE_COMBOS.length}</strong></span>
+          <span>🎯 Combos: <strong>{(activeOperator?.unlockedCombos || []).length}/{DISCOVERABLE_COMBOS.length}</strong></span>
         </div>
       </div>
 

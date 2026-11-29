@@ -187,7 +187,7 @@ export const MOOD_TIERS = [
     short: "PERFECT!",
     color: "#16A34A",
     bg: "rgba(22, 163, 74, 0.15)",
-    emoji: "✨",
+    emoji: "🤩",
     music: "love",
   },
 ];

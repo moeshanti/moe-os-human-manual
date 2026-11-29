@@ -1,5 +1,6 @@
 import React from "react";
 import { getFavorsForRelationship } from "../data/favors";
+import { GradCapIcon } from "./AppIcons";
 import MusicNoteIcon from "./MusicNoteIcon";
 
 export default function FavorsPanel({
@@ -15,7 +16,13 @@ export default function FavorsPanel({
       <div className="favors-head">
         <div>
           <h2 className="section-heading">
-            {isUni ? "🎓 Since University Favors" : "🎟️ Friendship Favors"}
+            {isUni ? (
+              <>
+                <GradCapIcon size={22} /> Since University Favors
+              </>
+            ) : (
+              "🎟️ Friendship Favors"
+            )}
           </h2>
           <p className="section-sub">
             Cash in favors to rescue Moe&apos;s mood! Earn +1 🎟️ every 3 laughs or new combo.
@@ -40,7 +47,13 @@ export default function FavorsPanel({
             >
               <div className="favor-card-top">
                 <span className="favor-icon" aria-hidden="true">
-                  {fav.icon === "music" ? <MusicNoteIcon size={24} /> : fav.icon}
+                  {fav.icon === "music" ? (
+                    <MusicNoteIcon size={24} />
+                  ) : fav.icon === "grad" ? (
+                    <GradCapIcon size={24} />
+                  ) : (
+                    fav.icon
+                  )}
                 </span>
                 <span className="favor-cost">
                   {fav.cost} 🎟️

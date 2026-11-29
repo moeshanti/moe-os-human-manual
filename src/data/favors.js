@@ -18,7 +18,7 @@ export const FAVORS_BY_RELATIONSHIP = {
     },
     {
       id: "uni_nostalgia",
-      icon: "🎓",
+      icon: "grad",
       title: "Uni Nostalgia Card",
       cost: 1,
       hint: "+22% Mood • College finals truce",

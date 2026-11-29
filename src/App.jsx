@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { soundEngine } from "./audio/soundEngine";
+import { VoiceWaveIcon } from "./components/AppIcons";
 import CombosDrawer from "./components/CombosDrawer";
 import FairuzJukeboxModal from "./components/FairuzJukeboxModal";
 import FavorsPanel from "./components/FavorsPanel";
@@ -1158,7 +1159,7 @@ export default function App() {
               soundEngine.setVoiceEnabled(next);
             }}
           >
-            🗣️ Voices
+            <VoiceWaveIcon size={15} /> Voices
           </button>
         </div>
       </header>
@@ -1166,10 +1167,10 @@ export default function App() {
       {/* Friendly Mode Tabs */}
       <nav className="mode-bar" aria-label="Game Sections">
         {[
-          { id: "play", label: "🎮 Play" },
+          { id: "play", label: "🕹️ Play" },
           { id: "levels", label: activeLevel ? `🏆 Lvl ${activeLevel.number}` : "🏆 Challenges" },
           { id: "manual", label: "📖 Joke Guide" },
-          { id: "leaderboard", label: "👥 Crew" },
+          { id: "leaderboard", label: "👑 Crew" },
         ].map((tab) => (
           <button
             key={tab.id}

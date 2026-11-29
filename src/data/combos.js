@@ -498,7 +498,7 @@ export function resolveAction(actionId, ctx) {
         moeExpr: "laugh",
         halaExpr: "wink",
         operatorSpeech: `Accepting the VIP Luxury Gift from Moe—okay, you win!`,
-        burst: "VIP GIFT! ✨",
+        burst: "VIP GIFT! 🎁",
         speech: wasBad
           ? `Boom! VIP Luxury Gift delivered to ${name}—meltdown completely gone!`
           : `VIP Luxury Gift accepted by ${name}! Gold confetti and pure good vibes!`,
@@ -539,7 +539,7 @@ export function resolveAction(actionId, ctx) {
         moeExpr: "laugh",
         halaExpr: "wink",
         operatorSpeech: `Deploying the VIP Luxury Bribe!`,
-        burst: "MEGA BRIBE! ✨",
+        burst: "MEGA BRIBE! 👑",
         speech: wasBad
           ? `Boom! ${name}'s VIP Luxury Bribe wiped out the entire meltdown! Everything is golden!`
           : `VIP Luxury Bribe accepted, ${name}! Gold confetti and pure good vibes!`,

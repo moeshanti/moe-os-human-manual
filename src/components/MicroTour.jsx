@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { GradCapIcon } from "./AppIcons";
 
 const TOUR_STEPS = [
   {
@@ -15,7 +16,7 @@ const TOUR_STEPS = [
   },
   {
     step: "3 / 3",
-    icon: "🎓",
+    icon: <GradCapIcon size={18} />,
     title: "Cash In University Favors!",
     body: "Pushed a wrong button? Spend your 🎟️ Uni Favors below to bail yourself out with Fairuz classics, uni nostalgia, or funny WhatsApp stickers!",
   },

@@ -6,12 +6,12 @@ import MusicNoteIcon from "./MusicNoteIcon";
 
 const KEY_LAYOUT = [
   // Row 1: Chunky 3D Primary Keys
-  { id: "blue", row: 0, x: -1.72, z: -0.82, w: 1.48, d: 0.92, h: 0.42, bg: "#2563EB", side: "#1D4ED8", fg: "#FFFFFF", emoji: "💙", title: "BLUE", sub: "Laugh" },
-  { id: "white", row: 0, x: 0.0, z: -0.82, w: 1.48, d: 0.92, h: 0.42, bg: "#FFFFFF", side: "#CBD5E1", fg: "#0F172A", emoji: "🤍", title: "WHITE", sub: "Cool" },
-  { id: "black", row: 0, x: 1.72, z: -0.82, w: 1.48, d: 0.92, h: 0.42, bg: "#1E222B", side: "#0B0D12", fg: "#FFFFFF", emoji: "🖤", title: "BLACK", sub: "Tap/Hold" },
+  { id: "blue", row: 0, x: -1.72, z: -0.82, w: 1.48, d: 0.92, h: 0.42, bg: "#2563EB", side: "#1D4ED8", fg: "#FFFFFF", emoji: "😄", title: "BLUE", sub: "Laugh" },
+  { id: "white", row: 0, x: 0.0, z: -0.82, w: 1.48, d: 0.92, h: 0.42, bg: "#FFFFFF", side: "#CBD5E1", fg: "#0F172A", emoji: "😎", title: "WHITE", sub: "Cool" },
+  { id: "black", row: 0, x: 1.72, z: -0.82, w: 1.48, d: 0.92, h: 0.42, bg: "#1E222B", side: "#0B0D12", fg: "#FFFFFF", emoji: "🔥", title: "BLACK", sub: "Tap/Hold" },
   // Row 2: Modifiers + Panic
   { id: "shift", row: 1, x: -1.65, z: 0.18, w: 1.6, d: 0.72, h: 0.36, bg: "#FF5C00", side: "#C2410C", fg: "#FFFFFF", emoji: "⚡", title: "SHIFT", sub: "Combo!" },
-  { id: "alt", row: 1, x: 0.12, z: 0.18, w: 1.54, d: 0.72, h: 0.36, bg: "#7C3AED", side: "#5B21B6", fg: "#FFFFFF", emoji: "✨", title: "ALT", sub: "Secret" },
+  { id: "alt", row: 1, x: 0.12, z: 0.18, w: 1.54, d: 0.72, h: 0.36, bg: "#7C3AED", side: "#5B21B6", fg: "#FFFFFF", emoji: "🔑", title: "ALT", sub: "Secret" },
   { id: "reset", row: 1, x: 1.78, z: 0.18, w: 1.3, d: 0.72, h: 0.38, bg: "#EF4444", side: "#B91C1C", fg: "#FFFFFF", emoji: "🚨", title: "FIX", sub: "Reset" },
   // Row 3: Flowers, Song, Joke & Gift Keys
   { id: "food", row: 2, x: -1.86, z: 1.08, w: 1.14, d: 0.72, h: 0.34, bg: "#FFF1F2", side: "#FDA4AF", fg: "#0F172A", emoji: "🌸", title: "FLOWERS", sub: "Accept" },
@@ -866,7 +866,7 @@ export default function ThreeGameStage({
           </span>
         ) : armedModifier === "alt" ? (
           <span className="combo-armed-pill is-alt">
-            ✨ ALT ARMED — Tap any 3D key!
+            🔑 ALT ARMED — Tap any 3D key!
           </span>
         ) : (
           <span className="combo-hint-pill">
