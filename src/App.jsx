@@ -37,12 +37,12 @@ import {
 const HOLD_DURATION_MS = 1600;
 
 const WA_STICKERS = [
-  { id: "laugh", image: "/assets/stickers/baby-laugh.png", alt: "Baby laughing hysterically sticker" },
-  { id: "sideeye", image: "/assets/stickers/baby-sideeye.png", alt: "Baby giving cheeky side-eye sticker" },
-  { id: "dance", image: "/assets/stickers/baby-dance.png", alt: "Baby dancing with sunglasses sticker" },
-  { id: "wonder", image: "/assets/stickers/baby-wonder.png", alt: "Baby looking amazed in wonder sticker" },
-  { id: "wink", image: "/assets/stickers/baby-wink.png", alt: "Cheeky baby winking and thumbs up sticker" },
-  { id: "giggle", image: "/assets/stickers/baby-giggle.png", alt: "Mischievous baby giggling behind hands sticker" },
+  { id: "jinmiran", image: "/assets/stickers/baby-gif-1.gif", alt: "Funny toddler making a cheeky dramatic face GIF sticker" },
+  { id: "shocked", image: "/assets/stickers/baby-gif-2.gif", alt: "Baby gasping in hilarious shock GIF sticker" },
+  { id: "squint", image: "/assets/stickers/baby-gif-3.gif", alt: "Sassy toddler squinting and teasing GIF sticker" },
+  { id: "laugh", image: "/assets/stickers/baby-gif-4.gif", alt: "Chubby baby in striped onesie belly-laughing GIF sticker" },
+  { id: "dance", image: "/assets/stickers/baby-gif-5.gif", alt: "Funny baby dancing happily GIF sticker" },
+  { id: "sideeye", image: "/assets/stickers/baby-gif-6.gif", alt: "Iconic toddler giving sassy side-eye GIF sticker" },
 ];
 
 const STICKER_SLOTS = [

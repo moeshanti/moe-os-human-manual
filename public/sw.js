@@ -1,4 +1,4 @@
-const CACHE_NAME = "moe-os-v2.8.2";
+const CACHE_NAME = "moe-os-v2.8.3";
 
 const PRECACHE_URLS = [
   "/",
@@ -31,12 +31,12 @@ const PRECACHE_URLS = [
   "/assets/avatars/guest-f-brunette.png",
   "/assets/avatars/kato-brunette.png",
   "/assets/avatars/batrouz-curly.png",
-  "/assets/stickers/baby-laugh.png",
-  "/assets/stickers/baby-sideeye.png",
-  "/assets/stickers/baby-dance.png",
-  "/assets/stickers/baby-wonder.png",
-  "/assets/stickers/baby-wink.png",
-  "/assets/stickers/baby-giggle.png",
+  "/assets/stickers/baby-gif-1.gif",
+  "/assets/stickers/baby-gif-2.gif",
+  "/assets/stickers/baby-gif-3.gif",
+  "/assets/stickers/baby-gif-4.gif",
+  "/assets/stickers/baby-gif-5.gif",
+  "/assets/stickers/baby-gif-6.gif",
   "/assets/avatars/guest-m-blonde.png",
   "/assets/avatars/guest-m-brunette.png"
 ];
