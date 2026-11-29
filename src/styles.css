@@ -958,10 +958,35 @@ dialog::backdrop {
   font-weight: 600;
 }
 
-.pre-splash-skip:hover {
+.pre-splash-skip:hover,
+.pre-splash-sound:hover {
   background: rgba(30, 41, 59, 0.78);
   border-color: rgba(255, 255, 255, 0.34);
   color: #ffffff;
+}
+
+.pre-splash-sound {
+  position: fixed;
+  top: max(1rem, env(safe-area-inset-top, 1rem));
+  left: max(1rem, env(safe-area-inset-left, 1rem));
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-block-size: 44px;
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(12px);
+  color: #e2e8f0;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.pre-splash-sound.is-prompt {
+  border-color: rgba(52, 211, 153, 0.55);
+  box-shadow: 0 0 18px rgba(52, 211, 153, 0.28);
 }
 
 .pre-splash-hero {

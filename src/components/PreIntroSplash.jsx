@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { soundEngine } from "../audio/soundEngine";
 import { MOE_AVATARS } from "../data/relationships";
+import MusicNoteIcon from "./MusicNoteIcon";
 
 const MOOD_BEATS = [
   {
@@ -59,6 +61,7 @@ const EXIT_FADE_MS = 360;
 export default function PreIntroSplash({ onFinish }) {
   const [beatIndex, setBeatIndex] = useState(0);
   const [exiting, setExiting] = useState(false);
+  const [musicActive, setMusicActive] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(() =>
     typeof window !== "undefined" &&
     window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
@@ -75,11 +78,41 @@ export default function PreIntroSplash({ onFinish }) {
     }, EXIT_FADE_MS);
   }, [onFinish]);
 
+  const handleToggleMusic = useCallback((e) => {
+    e.stopPropagation();
+    if (musicActive) {
+      soundEngine.setMusicEnabled(false);
+      setMusicActive(false);
+    } else {
+      soundEngine.setMusicEnabled(true);
+      soundEngine.unlockAudio();
+      setMusicActive(true);
+    }
+  }, [musicActive]);
+
+  const handleStageTap = useCallback(
+    (e) => {
+      if (musicActive) return;
+      if (e.target instanceof Element && e.target.closest("button")) return;
+      soundEngine.setMusicEnabled(true);
+      soundEngine.unlockAudio();
+      setMusicActive(true);
+    },
+    [musicActive]
+  );
+
   useEffect(() => {
+    let mounted = true;
+
     // Preload all 6 Moe expressions so transitions never flicker.
     Object.values(MOE_AVATARS).forEach((src) => {
       const img = new Image();
       img.src = src;
+    });
+
+    // Attempt autoplay of in-theme tabla groove; falls back cleanly to tap-to-enable on iOS/Chrome.
+    soundEngine.tryStartSplashMusic().then((ok) => {
+      if (mounted && ok) setMusicActive(true);
     });
 
     const mql = window.matchMedia?.("(prefers-reduced-motion: reduce)");
@@ -103,6 +136,7 @@ export default function PreIntroSplash({ onFinish }) {
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
+      mounted = false;
       window.clearInterval(beatInterval);
       window.clearTimeout(autoFinish);
       if (exitTimerRef.current) window.clearTimeout(exitTimerRef.current);
@@ -118,6 +152,7 @@ export default function PreIntroSplash({ onFinish }) {
     <section
       className={`pre-splash ${exiting ? "is-exiting" : ""}`}
       aria-label="Moe's Buttons intro animation"
+      onClick={handleStageTap}
       style={{
         "--mood-color": beat.color,
         "--mood-glow": beat.glow,
@@ -125,8 +160,21 @@ export default function PreIntroSplash({ onFinish }) {
     >
       <button
         type="button"
+        className={`pre-splash-sound ${musicActive ? "" : "is-prompt"}`.trim()}
+        aria-pressed={musicActive}
+        onClick={handleToggleMusic}
+      >
+        <MusicNoteIcon size={15} />
+        <span>{musicActive ? "Music On" : "Tap for Music"}</span>
+      </button>
+
+      <button
+        type="button"
         className="pre-splash-skip"
-        onClick={triggerExit}
+        onClick={(e) => {
+          e.stopPropagation();
+          triggerExit();
+        }}
       >
         Skip <span aria-hidden="true">→</span>
       </button>
