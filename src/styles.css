@@ -279,6 +279,8 @@ dialog::backdrop {
 }
 .audio-toggle-btn.is-on { background: linear-gradient(180deg, #3b82f6, #2563eb); border-color: #60a5fa; color: #ffffff; box-shadow: 0 3px 0 #1d4ed8; }
 .audio-toggle-btn.is-vibe { background: linear-gradient(180deg, #f97316, #ea580c); border-color: #fb923c; color: #ffffff; box-shadow: 0 3px 0 #c2410c; }
+.audio-toggle-btn.is-lang-en { background: rgba(59, 130, 246, 0.22); border-color: rgba(96, 165, 250, 0.55); color: #e2e8f0; box-shadow: 0 3px 0 #1e3a8a; }
+.audio-toggle-btn.is-lang-ar { background: linear-gradient(180deg, #10b981, #059669); border-color: #34d399; color: #ffffff; box-shadow: 0 3px 0 #047857; }
 
 .mode-bar {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem;

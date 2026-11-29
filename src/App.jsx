@@ -67,6 +67,7 @@ export default function App() {
   const [musicOn, setMusicOn] = useState(true);
   const [musicVibe, setMusicVibe] = useState("tabla");
   const [voiceOn, setVoiceOn] = useState(true);
+  const [voiceLang, setVoiceLang] = useState(() => soundEngine.getVoiceLang());
 
   const [mood, setMood] = useState(68);
   const [patience, setPatience] = useState(74);
@@ -1160,6 +1161,25 @@ export default function App() {
             }}
           >
             <VoiceWaveIcon size={15} /> Voices
+          </button>
+
+          <button
+            type="button"
+            aria-pressed={voiceLang === "ar"}
+            title="Switch voiceover language: English or Levantine Arabic"
+            className={`audio-toggle-btn ${voiceLang === "ar" ? "is-lang-ar" : "is-lang-en"}`}
+            onClick={() => {
+              const next = voiceLang === "en" ? "ar" : "en";
+              setVoiceLang(next);
+              soundEngine.setVoiceLang(next);
+              showToastMsg(
+                next === "ar"
+                  ? "Voice switched to Levantine Arabic (Hamoudeh & Haloush)!"
+                  : "Voice switched to English (Moe & Haloush)!"
+              );
+            }}
+          >
+            {voiceLang === "ar" ? "🌐 عربي" : "🌐 EN"}
           </button>
         </div>
       </header>

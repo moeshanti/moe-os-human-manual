@@ -7,26 +7,12 @@
  */
 import { APP_VERSION } from "../config/version";
 
+const VOICE_LANG_STORAGE_KEY = "moe_voice_lang";
+
 const BG_TRACKS = {
   tabla: `/assets/audio/bg-arabic-tabla.mp3?v=${APP_VERSION}`,
   funk: `/assets/audio/bg-funky-upbeat.mp3?v=${APP_VERSION}`,
 };
-
-const LAUGH_CLIPS = {
-  male: `/assets/audio/laugh-male.mp3?v=${APP_VERSION}`,
-  female: `/assets/audio/laugh-female.mp3?v=${APP_VERSION}`,
-};
-
-const HALA_LAUGH_CLIPS = new Set(["blue_5x", "favor_whatsapp_sticker"]);
-const MOE_LAUGH_CLIPS = new Set([
-  "blue",
-  "love",
-  "shift_love",
-  "bribe",
-  "favor_whatsapp_sticker",
-  "favor_bestie_immunity",
-  "blue_5x",
-]);
 
 const ROBOTIC_VOICE_DENYLIST = [
   "albert", "bad news", "bahh", "bells", "boing", "bubbles", "cellos",
@@ -80,6 +66,7 @@ class SoundEngine {
     this.musicBus = null;
     this.musicEnabled = true;
     this.voiceEnabled = true;
+    this.voiceLang = this.readSavedVoiceLang();
     this.unlocked = false;
     this.musicMood = "happy";
     this.musicVibe = "tabla";
@@ -293,6 +280,28 @@ class SoundEngine {
     this.updateBgVolume();
   }
 
+  readSavedVoiceLang() {
+    try {
+      const saved = window.localStorage?.getItem(VOICE_LANG_STORAGE_KEY);
+      return saved === "ar" ? "ar" : "en";
+    } catch {
+      return "en";
+    }
+  }
+
+  getVoiceLang() {
+    return this.voiceLang;
+  }
+
+  setVoiceLang(lang) {
+    this.voiceLang = lang === "ar" ? "ar" : "en";
+    try {
+      window.localStorage?.setItem(VOICE_LANG_STORAGE_KEY, this.voiceLang);
+    } catch {
+      // Ignore
+    }
+  }
+
   setVoiceEnabled(enabled) {
     this.voiceEnabled = enabled;
     if (!enabled) this.stopSpeech();
@@ -416,17 +425,13 @@ class SoundEngine {
     this.stopSpeech();
     const token = this.speechToken;
     this.duckMusic(true);
+    const voiceBase = this.voiceLang === "ar" ? "/assets/voices-ar" : "/assets/voices";
 
     if (operatorLine) {
       onSpeakerChange?.("operator");
       let playedMp3 = false;
       if (clipId && operatorGender === "female") {
-        if (HALA_LAUGH_CLIPS.has(clipId)) {
-          await this.playAudioClip(LAUGH_CLIPS.female, token);
-        }
-        if (token === this.speechToken) {
-          playedMp3 = await this.playAudioClip(`/assets/voices/op_${clipId}.mp3?v=${APP_VERSION}`, token);
-        }
+        playedMp3 = await this.playAudioClip(`${voiceBase}/op_${clipId}.mp3?v=${APP_VERSION}`, token);
       }
       if (!playedMp3 && token === this.speechToken) {
         const spokenOp = operatorLine.replace(/Haloush/gi, "Hal-loosh");
@@ -440,12 +445,7 @@ class SoundEngine {
       onSpeakerChange?.("moe");
       let playedMp3 = false;
       if (clipId) {
-        if (MOE_LAUGH_CLIPS.has(clipId)) {
-          await this.playAudioClip(LAUGH_CLIPS.male, token);
-        }
-        if (token === this.speechToken) {
-          playedMp3 = await this.playAudioClip(`/assets/voices/moe_${clipId}.mp3?v=${APP_VERSION}`, token);
-        }
+        playedMp3 = await this.playAudioClip(`${voiceBase}/moe_${clipId}.mp3?v=${APP_VERSION}`, token);
       }
       if (!playedMp3 && token === this.speechToken) {
         const spokenMoe = moeLine.replace(/Haloush/gi, "Hal-loosh");
