@@ -1,5 +1,6 @@
 import React from "react";
 import { getFavorsForRelationship } from "../data/favors";
+import MusicNoteIcon from "./MusicNoteIcon";
 
 export default function FavorsPanel({
   operator,
@@ -39,7 +40,7 @@ export default function FavorsPanel({
             >
               <div className="favor-card-top">
                 <span className="favor-icon" aria-hidden="true">
-                  {fav.icon}
+                  {fav.icon === "music" ? <MusicNoteIcon size={24} /> : fav.icon}
                 </span>
                 <span className="favor-cost">
                   {fav.cost} 🎟️

@@ -2,7 +2,7 @@ export const FAVORS_BY_RELATIONSHIP = {
   inner_circle: [
     {
       id: "fairuz_song",
-      icon: "🎶",
+      icon: "music",
       title: "Play a Fairuz Song",
       cost: 1,
       hint: "+30% Mood • Instant morning peace",
@@ -142,7 +142,7 @@ export const FAVORS_BY_RELATIONSHIP = {
   stranger: [
     {
       id: "peace_coffee",
-      icon: "🎵",
+      icon: "music",
       title: "Send a Cool Song",
       cost: 1,
       hint: "+25% Mood + Trust Boost",

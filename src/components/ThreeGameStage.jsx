@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { KEY_COMBO_PREVIEW } from "../data/combos";
 import { HALA_AVATARS, MOE_AVATARS } from "../data/relationships";
+import MusicNoteIcon from "./MusicNoteIcon";
 
 const KEY_LAYOUT = [
   // Row 1: Chunky 3D Primary Keys
@@ -930,7 +931,7 @@ export default function ThreeGameStage({
                 className="fairuz-mini-btn"
                 onClick={() => onOpenFairuzJukebox?.()}
               >
-                🎶 Pick Song (5)
+                <MusicNoteIcon size={14} /> Pick Song (5)
               </button>
               <button
                 type="button"

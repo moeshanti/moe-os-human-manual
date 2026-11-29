@@ -1,5 +1,6 @@
 import React from "react";
 import { getMoodTier } from "../data/relationships";
+import MusicNoteIcon from "./MusicNoteIcon";
 
 export default function MoodTelemetry({
   mood,
@@ -60,7 +61,7 @@ export default function MoodTelemetry({
           color="#EC4899"
         />
         <NeedBar
-          emoji="🎵"
+          emoji={<MusicNoteIcon size={15} />}
           label="Vibes"
           value={b}
           lowHint="Share Song!"

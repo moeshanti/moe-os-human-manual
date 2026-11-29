@@ -1,6 +1,7 @@
 import React, { useRef } from "react";
 import { FAIRUZ_SONGS } from "../data/fairuzSongs";
 import { useDialogLightDismiss } from "../utils/dialogHelper";
+import MusicNoteIcon from "./MusicNoteIcon";
 
 export default function FairuzJukeboxModal({
   open,
@@ -21,7 +22,9 @@ export default function FairuzJukeboxModal({
     >
       <div className="dialog-header">
         <div>
-          <h3 id="fairuz-dialog-title">🌸 Fairuz Morning Jukebox 🎶</h3>
+          <h3 id="fairuz-dialog-title">
+            🌸 Fairuz Morning Jukebox <MusicNoteIcon size={19} />
+          </h3>
           <p className="dialog-sub">
             {favorCost > 0
               ? `Pick 1 of 5 Fairuz classics to calm Moe instantly (${favorCost} Favor)`

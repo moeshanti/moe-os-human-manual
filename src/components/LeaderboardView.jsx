@@ -2,6 +2,7 @@ import React from "react";
 import { DISCOVERABLE_COMBOS } from "../data/combos";
 import { RELATIONSHIPS } from "../data/relationships";
 import { isCloudEnabled } from "../firebase";
+import MusicNoteIcon from "./MusicNoteIcon";
 import SpriteAvatar from "./SpriteAvatar";
 
 export default function LeaderboardView({ operators, activeOperator }) {
@@ -33,7 +34,7 @@ export default function LeaderboardView({ operators, activeOperator }) {
       holder: pickTop("blackPresses"),
     },
     {
-      emoji: "🎶",
+      emoji: <MusicNoteIcon size={24} />,
       title: "Fairuz DJ",
       holder: pickTop("beverages"),
     },
@@ -81,7 +82,7 @@ export default function LeaderboardView({ operators, activeOperator }) {
           <span>😂 Laughs: <strong>{activeOperator?.laughs || 0}</strong></span>
           <span>💀 Meltdowns: <strong>{activeOperator?.meltdowns || 0}</strong></span>
           <span>🌸 Flowers: <strong>{activeOperator?.food || 0}</strong></span>
-          <span>🎵 Songs: <strong>{activeOperator?.beverages || 0}</strong></span>
+          <span><MusicNoteIcon size={14} /> Songs: <strong>{activeOperator?.beverages || 0}</strong></span>
           <span>🎁 Gifts: <strong>{activeOperator?.gifts || 0}</strong></span>
           <span>🎛️ Combos: <strong>{(activeOperator?.unlockedCombos || []).length}/{DISCOVERABLE_COMBOS.length}</strong></span>
         </div>

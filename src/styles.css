@@ -452,7 +452,13 @@ dialog::backdrop {
 .favor-card:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 #080b18; }
 .favor-card.is-empty { opacity: 0.4; cursor: not-allowed; }
 .favor-card-top { display: flex; justify-content: space-between; align-items: center; }
-.favor-icon { font-size: 1.28rem; }
+.favor-icon { display: inline-flex; align-items: center; font-size: 1.28rem; }
+.music-note-icon {
+  display: inline-block;
+  vertical-align: -0.18em;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 6px rgba(52, 211, 153, 0.45));
+}
 .favor-cost { font-family: var(--font-display); font-size: 0.76rem; background: rgba(245, 158, 11, 0.24); color: #fde047; padding: 0.12rem 0.5rem; border-radius: 999px; }
 .favor-title { font-family: var(--font-display); font-size: 0.88rem; font-weight: 600; color: #ffffff; }
 .favor-hint { font-size: 0.72rem; font-weight: 600; color: var(--muted); }
@@ -732,7 +738,7 @@ dialog::backdrop {
 .fairuz-popup-badge { display: flex; align-items: center; gap: 0.45rem; font-family: var(--font-display); font-size: 0.74rem; color: #fbcfe8; font-weight: 700; }
 .fairuz-popup-title { font-family: var(--font-display); font-size: 0.96rem; line-height: 1.25; color: #ffffff; }
 .fairuz-popup-actions { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.1rem; }
-.fairuz-mini-btn { border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.16); color: #ffffff; font-family: var(--font-display); font-size: 0.74rem; font-weight: 600; padding: 0.24rem 0.62rem; cursor: pointer; }
+.fairuz-mini-btn { display: inline-flex; align-items: center; gap: 0.3rem; border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.16); color: #ffffff; font-family: var(--font-display); font-size: 0.74rem; font-weight: 600; padding: 0.24rem 0.62rem; cursor: pointer; }
 .fairuz-close-btn { border: 0; border-radius: 999px; width: 24px; height: 24px; background: rgba(255, 255, 255, 0.14); color: #fbcfe8; font-weight: 700; cursor: pointer; display: inline-grid; place-items: center; }
 
 .fairuz-flowers-ring { position: absolute; inset: -14px -10px; pointer-events: none; }

@@ -10,6 +10,7 @@ import LicenseModal from "./components/LicenseModal";
 import ManualView from "./components/ManualView";
 import MicroTour from "./components/MicroTour";
 import MoodTelemetry from "./components/MoodTelemetry";
+import MusicNoteIcon from "./components/MusicNoteIcon";
 import OperatorModal from "./components/OperatorModal";
 import PreIntroSplash from "./components/PreIntroSplash";
 import SplashScreen from "./components/SplashScreen";
@@ -1144,7 +1145,7 @@ export default function App() {
               soundEngine.setMusicEnabled(next);
             }}
           >
-            🎵 Music
+            <MusicNoteIcon size={14} /> Music
           </button>
 
           <button
