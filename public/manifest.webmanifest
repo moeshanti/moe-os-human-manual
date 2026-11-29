@@ -1,4 +1,5 @@
 {
+  "id": "/",
   "name": "Moe's Buttons — 3D Friend Game",
   "short_name": "Moe's Buttons",
   "description": "The 3D interactive comedy game & unofficial friend manual.",
@@ -6,8 +7,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#FFF7EE",
-  "theme_color": "#FF5C00",
+  "background_color": "#0b0f20",
+  "theme_color": "#0b0f20",
   "icons": [
     {
       "src": "/icons/icon-192.png",
@@ -22,7 +23,7 @@
       "purpose": "any"
     },
     {
-      "src": "/icons/icon-512.png",
+      "src": "/icons/icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

@@ -1,13 +1,16 @@
-const CACHE_NAME = "moe-os-v2.3.2";
+const CACHE_NAME = "moe-os-v2.4.0";
 
 const PRECACHE_URLS = [
   "/",
   "/index.html",
   "/manifest.webmanifest",
+  "/apple-touch-icon.png",
+  "/favicon.ico",
   "/icons/favicon-32.png",
   "/icons/apple-touch-icon.png",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
+  "/icons/icon-maskable-512.png",
   "/assets/avatars/moe-happy.png",
   "/assets/avatars/moe-laugh.png",
   "/assets/avatars/moe-overthink.png",
@@ -59,7 +62,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  if (request.mode === "navigate") {
+  if (request.mode === "navigate" || url.pathname === "/manifest.webmanifest") {
     event.respondWith(
       fetch(request)
         .then((res) => {

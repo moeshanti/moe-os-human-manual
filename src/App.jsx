@@ -105,6 +105,8 @@ export default function App() {
   });
 
   const [waitingWorker, setWaitingWorker] = useState(null);
+  const activeLevelRef = useRef(null);
+  activeLevelRef.current = activeLevel;
 
   useEffect(() => {
     let active = true;
@@ -122,33 +124,74 @@ export default function App() {
 
   useEffect(() => {
     if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
+
+    const activateOrPrompt = (worker) => {
+      if (!worker || !navigator.serviceWorker.controller) return;
+      const canAutoReload =
+        navigator.onLine !== false &&
+        !activeLevelRef.current &&
+        window.sessionStorage.getItem("moe_sw_reloaded") !== APP_VERSION;
+
+      if (canAutoReload) {
+        try {
+          window.sessionStorage.setItem("moe_sw_reloaded", APP_VERSION);
+        } catch {
+          // Ignore storage restrictions in private mode
+        }
+        worker.postMessage({ type: "SKIP_WAITING" });
+      } else {
+        setWaitingWorker(worker);
+      }
+    };
+
+    let regRef = null;
+    const checkForUpdates = () => {
+      if (regRef && navigator.onLine !== false) {
+        regRef.update().catch(() => {});
+      }
+    };
+
     navigator.serviceWorker
-      .register("/sw.js")
+      .register("/sw.js", { updateViaCache: "none" })
       .then((reg) => {
-        if (reg.waiting) setWaitingWorker(reg.waiting);
+        regRef = reg;
+        if (reg.waiting) activateOrPrompt(reg.waiting);
         reg.addEventListener("updatefound", () => {
           const nw = reg.installing;
           if (!nw) return;
           nw.addEventListener("statechange", () => {
             if (nw.state === "installed" && navigator.serviceWorker.controller) {
-              setWaitingWorker(nw);
+              activateOrPrompt(nw);
             }
           });
         });
-        reg.update().catch(() => {});
+        checkForUpdates();
       })
       .catch(() => {});
 
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") checkForUpdates();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pageshow", checkForUpdates);
+    window.addEventListener("online", checkForUpdates);
+    const intervalId = window.setInterval(checkForUpdates, 30 * 60 * 1000);
+
     let refreshing = false;
     const onCtrl = () => {
-      if (!refreshing) {
+      if (!refreshing && navigator.onLine !== false) {
         refreshing = true;
         window.location.reload();
       }
     };
     navigator.serviceWorker.addEventListener("controllerchange", onCtrl);
-    return () =>
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pageshow", checkForUpdates);
+      window.removeEventListener("online", checkForUpdates);
+      window.clearInterval(intervalId);
       navigator.serviceWorker.removeEventListener("controllerchange", onCtrl);
+    };
   }, []);
 
   const activeOperator = useMemo(

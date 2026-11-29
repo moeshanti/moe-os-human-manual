@@ -220,9 +220,9 @@ dialog::backdrop {
   max-inline-size: 1260px;
   margin: 0 auto;
   padding:
-    max(0.6rem, env(safe-area-inset-top, 0px))
+    calc(0.6rem + env(safe-area-inset-top, 0px))
     max(0.75rem, env(safe-area-inset-right, 0px))
-    max(1.25rem, env(safe-area-inset-bottom, 0px))
+    calc(1.25rem + env(safe-area-inset-bottom, 0px))
     max(0.75rem, env(safe-area-inset-left, 0px));
   display: flex; flex-direction: column; gap: 0.65rem;
 }
@@ -722,6 +722,50 @@ dialog::backdrop {
 @keyframes flowerBloom {
   0%, 100% { transform: translateY(0) scale(0.95) rotate(-6deg); opacity: 0.9; }
   50% { transform: translateY(-6px) scale(1.16) rotate(8deg); opacity: 1; }
+}
+
+/* iPhone & Mobile Responsive Polish (375px - 640px) */
+@media (max-width: 640px) {
+  .manual-table-wrap { overflow-x: visible; border: 0; background: transparent; }
+  .manual-table { min-inline-size: 0; display: block; }
+  .manual-table thead { display: none; }
+  .manual-table tbody { display: flex; flex-direction: column; gap: 0.65rem; }
+  .manual-table tr {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid var(--rim-light);
+    border-radius: 18px;
+    padding: 0.75rem 0.85rem;
+  }
+  .manual-table td { display: block; padding: 0; border: 0; }
+  .manual-table td:nth-child(2) { font-size: 0.98rem; color: #ffffff; }
+  .manual-table td:nth-child(3) { font-size: 0.86rem; color: #e2e8f0; line-height: 1.45; }
+  .manual-table td:nth-child(4) { font-size: 0.82rem; color: #cbd5e1; margin-top: 0.15rem; }
+  .manual-table td:nth-child(4)::before { content: "💡 Tip: "; color: #fb923c; font-weight: 700; }
+}
+
+@media (max-width: 480px) {
+  .console-header { padding: 0.45rem 0.65rem; gap: 0.45rem; }
+  .header-brand { gap: 0.45rem; }
+  .brand-title { font-size: 1.02rem; }
+  .brand-sub { font-size: 0.68rem; }
+  .header-controls { width: 100%; justify-content: space-between; }
+  .header-op-name { max-inline-size: 76px; }
+  .audio-toggle-btn { padding: 0.28rem 0.58rem; font-size: 0.76rem; }
+  .three-stage-wrapper { padding: 0.55rem; border-radius: 22px; }
+  .thermo-live-pill { font-size: 0.82rem; padding: 0.2rem 0.62rem; }
+  .combo-hint-pill, .combo-armed-pill { font-size: 0.7rem; padding: 0.2rem 0.56rem; }
+  .three-canvas-mount { height: clamp(325px, 46dvh, 410px); }
+  .needs-grid { gap: 0.35rem; }
+  .need-card { padding: 0.42rem 0.44rem; border-radius: 13px; }
+  .need-top { font-size: 0.68rem; gap: 0.2rem; }
+  .need-hint { font-size: 0.62rem; }
+  .favors-panel, .telemetry-panel { padding: 0.78rem; border-radius: 20px; }
+  .fairuz-stage-popup { width: calc(100% - 8px); padding: 0.48rem 0.65rem; gap: 0.55rem; }
+  .fairuz-popup-art { width: 52px; height: 52px; }
+  .fairuz-popup-title { font-size: 0.86rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
