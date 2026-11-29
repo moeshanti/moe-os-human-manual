@@ -38,22 +38,22 @@ export const DEFAULT_HALOUSH = {
   gender: "female",
   guestAvatar: "/assets/avatars/hala-smile.png",
   relationship: "inner_circle",
-  clearance: "FRIENDS SINCE UNI 🎓",
+  clearance: "TOP VIP • UNI BESTIE 👑",
   favors: 5,
-  unlockedCombos: [],
+  unlockedCombos: ["blue", "white", "shift_white", "shift_drink", "food", "love"],
   achievements: [],
-  highestLevel: 0,
-  levelStars: {},
-  highScore: 0,
-  laughs: 0,
+  highestLevel: 3,
+  levelStars: { 1: 3, 2: 3, 3: 3 },
+  highScore: 2500,
+  laughs: 18,
   meltdowns: 0,
-  beverages: 0,
-  food: 0,
-  love: 0,
-  gifts: 0,
-  blackPresses: 0,
-  wrongButtonCount: 0,
-  totalPresses: 0,
+  beverages: 12,
+  food: 6,
+  love: 8,
+  gifts: 7,
+  blackPresses: 1,
+  wrongButtonCount: 1,
+  totalPresses: 52,
 };
 
 const SEED_CREW = [
@@ -87,9 +87,9 @@ const SEED_CREW = [
     gender: "female",
     isHaloush: false,
     avatarType: "guest",
-    guestAvatar: "/assets/avatars/guest-f-blonde.png",
+    guestAvatar: "/assets/avatars/kato-brunette.png",
     relationship: "inner_circle",
-    clearance: "CREW CHALLENGER",
+    clearance: "UNI BESTIE 🎓",
     unlockedCombos: ["blue", "food", "shift_food", "gift", "shift_gift"],
     achievements: ["peak_charm"],
     highestLevel: 2,
@@ -128,38 +128,59 @@ export function isCloudEnabled() {
   return Boolean(db);
 }
 
+function normalizeCrewDefaults(list) {
+  const cleaned = list.filter(
+    (o) => o && o.id !== "crew-sami" && o.id !== "crew-nour"
+  );
+  if (!cleaned.some((o) => o.id === "haloush")) {
+    cleaned.unshift(DEFAULT_HALOUSH);
+  }
+  for (const seed of SEED_CREW) {
+    if (!cleaned.some((o) => o.id === seed.id)) {
+      cleaned.push(seed);
+    }
+  }
+  return cleaned.map((op) => {
+    if (op.id === "haloush") {
+      return {
+        ...op,
+        isHaloush: true,
+        clearance: "TOP VIP • UNI BESTIE 👑",
+        highScore: Math.max(op.highScore || 0, 2500),
+        highestLevel: Math.max(op.highestLevel || 0, 3),
+        laughs: Math.max(op.laughs || 0, 18),
+        beverages: Math.max(op.beverages || 0, 12),
+        gifts: Math.max(op.gifts || 0, 7),
+      };
+    }
+    if (op.id === "crew-kato") {
+      return {
+        ...op,
+        guestAvatar: "/assets/avatars/kato-brunette.png",
+        relationship: "inner_circle",
+        clearance: "UNI BESTIE 🎓",
+      };
+    }
+    return op;
+  });
+}
+
 export function readLocalOperators() {
   try {
     const raw = localStorage.getItem(STORAGE_OPERATORS_KEY);
     if (!raw) {
-      const initial = [DEFAULT_HALOUSH, ...SEED_CREW];
+      const initial = normalizeCrewDefaults([DEFAULT_HALOUSH, ...SEED_CREW]);
       localStorage.setItem(STORAGE_OPERATORS_KEY, JSON.stringify(initial));
       return initial;
     }
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed) || parsed.length === 0) {
-      const initial = [DEFAULT_HALOUSH, ...SEED_CREW];
+      const initial = normalizeCrewDefaults([DEFAULT_HALOUSH, ...SEED_CREW]);
       localStorage.setItem(STORAGE_OPERATORS_KEY, JSON.stringify(initial));
       return initial;
     }
-    // Always ensure Haloush exists as default VIP operator
-    if (!parsed.some((o) => o.id === "haloush")) {
-      parsed.unshift(DEFAULT_HALOUSH);
-    }
-    // Upgrade legacy placeholder crew (Sami/Nour) -> Batrouz & Kato
-    let migrated = parsed.filter(
-      (o) => o.id !== "crew-sami" && o.id !== "crew-nour"
-    );
-    let changed = migrated.length !== parsed.length;
-    for (const seed of SEED_CREW) {
-      if (!migrated.some((o) => o.id === seed.id)) {
-        migrated.push(seed);
-        changed = true;
-      }
-    }
-    if (changed) {
-      localStorage.setItem(STORAGE_OPERATORS_KEY, JSON.stringify(migrated));
-    }
+    const migrated = normalizeCrewDefaults(parsed);
+    localStorage.setItem(STORAGE_OPERATORS_KEY, JSON.stringify(migrated));
     return migrated;
   } catch {
     return [DEFAULT_HALOUSH, ...SEED_CREW];
@@ -227,7 +248,7 @@ export async function loadOperators() {
     if (!mergedMap.has("haloush")) {
       mergedMap.set("haloush", DEFAULT_HALOUSH);
     }
-    const merged = Array.from(mergedMap.values());
+    const merged = normalizeCrewDefaults(Array.from(mergedMap.values()));
     writeLocalOperators(merged);
     return merged;
   } catch (err) {
@@ -306,7 +327,7 @@ export function subscribeLeaderboard(callback) {
               mergedMap.set(op.id, { ...DEFAULT_HALOUSH, ...op, isHaloush: op.id === "haloush" });
             }
           }
-          callback(Array.from(mergedMap.values()));
+          callback(normalizeCrewDefaults(Array.from(mergedMap.values())));
         }
       },
       () => callback(readLocalOperators())

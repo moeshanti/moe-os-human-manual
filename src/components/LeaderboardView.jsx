@@ -6,6 +6,7 @@ import SpriteAvatar from "./SpriteAvatar";
 export default function LeaderboardView({ operators, activeOperator }) {
   const sorted = [...operators].sort(
     (a, b) =>
+      (a.isHaloush ? -1 : b.isHaloush ? 1 : 0) ||
       (b.highScore || 0) - (a.highScore || 0) ||
       (b.unlockedCombos?.length || 0) - (a.unlockedCombos?.length || 0)
   );
@@ -107,7 +108,7 @@ export default function LeaderboardView({ operators, activeOperator }) {
               <div className="lb-info">
                 <div className="lb-name">
                   {op.name}
-                  {op.isHaloush && <span className="vip-chip">VIP</span>}
+                  {op.isHaloush && <span className="vip-chip">👑 TOP VIP</span>}
                 </div>
                 <div className="lb-meta">
                   {rel.shortLabel} • Combos {(op.unlockedCombos || []).length}/18 • Lvl{" "}
