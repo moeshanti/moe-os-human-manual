@@ -63,7 +63,7 @@ const SEED_CREW = [
     gender: "female",
     isHaloush: false,
     avatarType: "guest",
-    guestAvatar: "/assets/avatars/guest-f-brunette.png",
+    guestAvatar: "/assets/avatars/batrouz-curly.png",
     relationship: "close_friend",
     clearance: "CREW CHALLENGER",
     unlockedCombos: ["blue", "black_tap", "shift_white", "drink"],
@@ -159,6 +159,12 @@ function normalizeCrewDefaults(list) {
         guestAvatar: "/assets/avatars/kato-brunette.png",
         relationship: "inner_circle",
         clearance: "UNI BESTIE 🎓",
+      };
+    }
+    if (op.id === "crew-batrouz") {
+      return {
+        ...op,
+        guestAvatar: "/assets/avatars/batrouz-curly.png",
       };
     }
     return op;
