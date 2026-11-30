@@ -149,6 +149,7 @@ export default function App() {
 
   useEffect(() => {
     if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
+    const hadController = Boolean(navigator.serviceWorker.controller);
 
     const activateOrPrompt = (worker) => {
       if (!worker || !navigator.serviceWorker.controller) return;
@@ -204,7 +205,7 @@ export default function App() {
 
     let refreshing = false;
     const onCtrl = () => {
-      if (!refreshing && navigator.onLine !== false) {
+      if (hadController && !refreshing && navigator.onLine !== false) {
         refreshing = true;
         window.location.reload();
       }

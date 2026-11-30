@@ -1,4 +1,4 @@
-const CACHE_NAME = "moe-os-v2.9.2";
+const CACHE_NAME = "moe-os-v2.9.3";
 
 const PRECACHE_URLS = [
   "/",
@@ -43,7 +43,10 @@ const PRECACHE_URLS = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS))
+    caches
+      .open(CACHE_NAME)
+      .then((cache) => cache.addAll(PRECACHE_URLS))
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -83,6 +86,24 @@ self.addEventListener("fetch", (event) => {
           return res;
         })
         .catch(() => caches.match("/index.html"))
+    );
+    return;
+  }
+
+  if (
+    url.pathname.startsWith("/assets/voices/") ||
+    url.pathname.startsWith("/assets/voices-ar/")
+  ) {
+    event.respondWith(
+      fetch(request)
+        .then((res) => {
+          if (res && res.status === 200) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(request, clone));
+          }
+          return res;
+        })
+        .catch(() => caches.match(request))
     );
     return;
   }
